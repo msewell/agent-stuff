@@ -31,7 +31,7 @@ Different cadences serve different purposes. Most organizations need at least tw
 - What changed this week (accomplishments, completions, key decisions made)
 - What's planned for next week
 - Blockers and risks that need attention now
-- Action items with owners and due dates
+- Action items with confirmed owners and due dates, or an explicit gap where either is needed
 
 **When to use:** Active projects with weekly progress cadence. Most projects should have this as their baseline.
 
@@ -47,7 +47,7 @@ Different cadences serve different purposes. Most organizations need at least tw
 - Overall health (RAG) with trend over past months
 - Progress against key milestones (% complete, variance)
 - Budget status (planned vs. actual, forecast to complete)
-- Top 3 risks with mitigation status
+- Most material known risks with verified mitigation status
 - Strategic decisions needed or made
 - Outlook for next period
 
@@ -113,10 +113,10 @@ The result: leadership makes decisions based on false confidence, problems compo
 
 When reporting risks or delays, use this structure:
 
-1. **State the fact** — what happened, quantified
+1. **State the fact** — what happened; quantify it where supported
 2. **State the impact** — what it means for schedule, budget, or scope
-3. **State the mitigation** — what's being done about it
-4. **State the ask** — what you need from the reader
+3. **State the mitigation** — what’s being done, if confirmed
+4. **State the ask** — what you need from the reader, if anything
 
 Example: "The vendor API delivery is 10 days late (fact). This pushes our integration milestone from Mar 15 to Mar 25 (impact). We've started parallel development using a mock API to minimize downstream delay (mitigation). We need executive escalation to the vendor's account manager to expedite delivery (ask)."
 

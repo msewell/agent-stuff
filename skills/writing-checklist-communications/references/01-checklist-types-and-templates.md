@@ -13,9 +13,9 @@
 
 **Purpose:** Tell someone exactly what is needed, by when, and why -- in one message that requires zero follow-up.
 
-**When to use:** Cross-functional asks, delegation, vendor requests, any time creating work for someone else.
+**When to use:** Cross-functional asks, delegation, or vendor requests with tasks the recipient needs to execute or verify individually. An ordinary one-step request does not need a checklist.
 
-**Principle:** Reduce the number of touches to one. Every round-trip email is a failure of the original message.
+**Principle:** Remove avoidable follow-up by giving enough confirmed detail to act. Ask about missing prerequisites instead of guessing.
 
 ### Template
 
@@ -23,7 +23,7 @@
 ## Request: [Short description]
 
 **Why this matters:** [One sentence -- what breaks or stalls if this doesn't happen]
-**Deadline:** [Date and time]
+**Deadline (if applicable):** [Confirmed date and time]
 
 ### What I need from you
 - [ ] [Specific action] -- @owner -- by [date]
@@ -40,8 +40,8 @@
 ### Guidance
 
 - **Put the ask above the context.** Lead with what is needed; provide context below for those who want it.
-- **Number the asks.** This lets the recipient respond "Done with 1 and 3, need clarification on 2" instead of writing a paragraph.
-- **"What I've already done" prevents the most common reply.** The number one response to any request is "Did you already try X?" Preempt it.
+- **Number separate asks when it helps tracking.** This lets the recipient respond "Done with 1 and 3, need clarification on 2" instead of writing a paragraph.
+- **Include prior work only when verified and useful.** State what is already done so the reader doesn’t repeat work; don’t infer it from the template.
 - **One message, one request type.** Do not combine a handoff with a request for action. The request gets lost.
 - **If the email thread hits 3 replies without resolution, switch to a call.** The checklist failed. Escalate the medium.
 
@@ -105,7 +105,7 @@
 
 **Purpose:** Make meetings produce decisions and actions -- not more meetings.
 
-**When to use:** Any recurring or one-off meeting. Especially cross-functional meetings where alignment is the goal.
+**When to use:** For an agenda or follow-up that structures participation, decisions, and tracked actions. A notice that only changes the meeting time or location does not need this format.
 
 **Principle:** Preempt the next two questions. If someone leaves wondering "what did we decide?" or "what am I supposed to do?" -- the follow-up failed.
 
@@ -146,7 +146,7 @@
 ### Guidance
 
 - **The agenda is a contract.** It tells attendees what to prepare, what will be discussed, and what kind of participation is expected (inform, decide, align).
-- **Every agenda item has an owner and a goal type.** "Discuss the roadmap" is not an agenda item. "Decide Q3 priority order -- @PM -- 15 min" is.
+- **Give each agenda item a goal and identify the confirmed facilitator when needed.** "Discuss the roadmap" is vague. "Decide Q3 priority order -- 15 min" specifies the outcome without inventing an owner.
 - **Send the follow-up within 2 hours.** Same-day. The longer the wait, the more versions of what was decided will exist in people's heads.
 - **Decisions Made is the most important section of the follow-up.** Actions without decisions lack context. Decisions without actions lack teeth. Lead with decisions.
 - **If a meeting does not produce decisions or actions, question whether it needed to happen.** A purely informational meeting should have been async.

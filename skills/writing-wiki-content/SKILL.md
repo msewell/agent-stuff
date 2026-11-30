@@ -1,6 +1,6 @@
 ---
 name: writing-wiki-content
-description: Drafts, rewrites, copy-edits, and reviews English-language wiki content. Produces clear, neutral, accessible prose and concrete recommendations for structure, language, punctuation, dates, links, lists, quotations, and formatting. Use when writing or reviewing a wiki article, knowledge-base page, Markdown wiki page, or documentation page.
+description: Drafts, rewrites, copy-edits, and reviews English-language wiki content. Produces clear, neutral, accessible prose and concrete recommendations for structure, language, punctuation, dates, links, lists, quotations, and formatting. Use when writing or reviewing a durable wiki article, knowledge-base page, Markdown wiki page, or documentation page, including a procedure that readers will refer to later. Not for a message that only announces a change to a page or procedure.
 category: Writing & Communication
 ---
 

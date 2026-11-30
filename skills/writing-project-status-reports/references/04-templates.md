@@ -9,7 +9,7 @@
 
 ---
 
-Four templates covering the main report types. Use the weekly template as the default. Select the appropriate template based on cadence and audience.
+Use the weekly template by default, or select by cadence and audience. Treat colors, counts, and dates as fields to substantiate, not defaults. Include only relevant rows. Mark missing information when it matters and omit any inapplicable section.
 
 ## Weekly Status Report Template
 
@@ -19,8 +19,7 @@ Four templates covering the main report types. Use the weekly template as the de
 **Author:** [Name]
 **Date:** [YYYY-MM-DD]
 
-## Overall Status: 🟢 Green | 🟡 Amber | 🔴 Red
-<!-- Delete the non-applicable indicators -->
+## Overall Status: [Green / Amber / Red / Not assessed]
 
 **Summary:** [2–3 sentences: what was accomplished, what's at risk,
 what needs attention.]
@@ -31,11 +30,11 @@ what needs attention.]
 
 | Dimension     | Status | Detail                                      |
 |---------------|--------|----------------------------------------------|
-| Schedule      | 🟢     | On track for [milestone] by [date]           |
-| Budget        | 🟢     | [X]% consumed at [Y]% completion             |
-| Scope         | 🟡     | [Scope change description]                   |
-| Resources     | 🟢     | Fully staffed                                |
-| Risks         | 🟡     | [N] open risks; [N] require escalation       |
+| Schedule      | [RAG]  | [Confirmed milestone or variance]           |
+| Budget        | [RAG]  | [Approved versus actual]                    |
+| Scope         | [RAG]  | [Confirmed scope change]                    |
+| Resources     | [RAG]  | [Confirmed capacity and impact]             |
+| Risks         | [RAG]  | [Material risks and escalation, if needed]  |
 
 ---
 
@@ -78,7 +77,7 @@ what needs attention.]
 **Author:** [Name]
 **Date:** [YYYY-MM-DD]
 
-## Overall Status: 🟢 Green | 🟡 Amber | 🔴 Red
+## Overall Status: [Green / Amber / Red / Not assessed]
 
 **Executive Summary:**
 [3–4 sentences: project health, key achievements this month, primary
@@ -90,9 +89,9 @@ risks, and any decisions or support needed from leadership.]
 
 | Month   | Schedule | Budget | Scope | Resources | Risks | Overall |
 |---------|----------|--------|-------|-----------|-------|---------|
-| [M-2]   | 🟢       | 🟢     | 🟢    | 🟢        | 🟢    | 🟢      |
-| [M-1]   | 🟢       | 🟢     | 🟡    | 🟢        | 🟡    | 🟡      |
-| Current | 🟡       | 🟢     | 🟡    | 🟢        | 🟡    | 🟡      |
+| [M-2]   | [RAG]    | [RAG]  | [RAG] | [RAG]     | [RAG] | [RAG]   |
+| [M-1]   | [RAG]    | [RAG]  | [RAG] | [RAG]     | [RAG] | [RAG]   |
+| Current | [RAG]    | [RAG]  | [RAG] | [RAG]     | [RAG] | [RAG]   |
 
 **Trend narrative:** [1–2 sentences explaining any color changes.]
 

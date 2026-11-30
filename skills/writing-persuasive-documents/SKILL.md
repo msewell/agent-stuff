@@ -1,6 +1,6 @@
 ---
 name: writing-persuasive-documents
-description: "Writes and reviews persuasive professional documents — reports, proposals, memos, briefs, articles, and recommendations — using reader-centered principles: value-first openings, problem framing, tension language, cost of inaction, argument over explanation, and evidence building. Produces documents that change what readers think rather than showing what the writer knows. Use when drafting proposals, executive summaries, recommendations, business cases, or position papers, when reviewing or improving drafts for persuasiveness and impact, when restructuring a document to lead with the problem and stakes, or when the user mentions persuasive writing, making a case, or influencing a decision."
+description: "Writes and reviews persuasive professional documents using problem framing, stakes, evidence, and counterarguments. Use when the main goal is to make the case for a proposal, recommendation, position, business case, or change, or to review an argument for persuasiveness. Not for routine operational approvals, factual updates, or announcing a decision already made."
 category: Writing & Communication
 ---
 
@@ -14,7 +14,7 @@ Write to change what readers think — not to show what you know.
 2. **Identify the core instability.** Find what is wrong, at risk, or misunderstood — instability is where value lives.
 3. **Open with problem + stakes + response.** State the problem within 3 sentences. Show the cost or benefit. State what the document will do about it. No background preamble.
 4. **Use tension language.** Lead with *but, however, although, despite, yet, inconsistent, contrary to*. Avoid stability language (*also, furthermore, in addition, moreover*) in the opening.
-5. **Show cost of inaction or benefit of action.** Quantify with money, time, risk, or competitive position. Match the framing (cost vs. benefit) to what resonates in the reader's community.
+5. **Show cost of inaction or benefit of action.** Quantify money, time, or risk when the evidence supports it. Otherwise state the consequence in concrete terms. Match the framing to what matters to the reader.
 6. **Argue, don't explain.** Anticipate what the reader will doubt and address each doubt directly. Do not narrate your research process.
 7. **Address the strongest counterargument.** Acknowledge it, then show why it doesn't hold. This builds trust.
 8. **Challenge what's wrong, not what's missing.** "The current approach produces the wrong result" is stronger than "nobody has studied X."
@@ -45,13 +45,12 @@ Write to change what readers think — not to show what you know.
 
 ## Principle selection
 
-Not every document needs all principles equally. Adjust intensity to context:
+For documents whose main job is to make a case, adjust the emphasis to the format:
 
-- **Proposals / recommendations / business cases**: Apply all principles at full intensity.
-- **Executive summaries**: Prioritize problem-first opening, cost of inaction, tension language.
-- **Status reports**: Apply tension language and cost framing where genuine issues exist. Do not manufacture drama.
-- **Technical briefs**: Prioritize argue-don't-explain and evidence building.
-- **Emails requesting action**: Prioritize value first, problem opening, cost of inaction. Keep short.
+- **Proposals / recommendations / business cases**: Develop the problem, alternatives, and evidence in full.
+- **Executive summaries of a recommendation**: Prioritize the problem, stakes, and response.
+- **Technical briefs making a case**: Connect evidence to the claim and address the strongest objection.
+- **Emails asking readers to adopt a recommendation**: Give the problem, stakes, and recommended action briefly. Don’t add a pitch to a routine action request.
 
 ## Detailed principles and examples
 

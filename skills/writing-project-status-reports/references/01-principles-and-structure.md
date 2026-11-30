@@ -9,7 +9,7 @@
   - [Lead with Health, Not History](#lead-with-health-not-history)
   - [Be Specific and Quantitative](#be-specific-and-quantitative)
   - [Separate Facts from Interpretation](#separate-facts-from-interpretation)
-  - [Assign Every Action Item an Owner and a Date](#assign-every-action-item-an-owner-and-a-date)
+  - [State Confirmed Owners and Dates](#state-confirmed-owners-and-dates)
   - [Link, Don't Inline](#link-dont-inline)
   - [Use a Consistent Template](#use-a-consistent-template)
   - [Optimize for Scanning](#optimize-for-scanning)
@@ -45,11 +45,11 @@ The highest-signal reports focus on **deviations from plan**, not on plan confir
 
 ### Lead with Health, Not History
 
-Open with the project's overall status (RAG indicator) and a 2–3 sentence executive summary. Readers who only have 30 seconds should get the full picture from this alone. Detailed sections exist for those who choose to read further.
+Open with the project’s assessed health and a 2–3 sentence executive summary. If health cannot be assessed, say so up front, with the reason and any known risks. Readers who only have 30 seconds should still get an accurate picture.
 
 ### Be Specific and Quantitative
 
-Replace subjective assessments with measurable statements:
+Use measured facts when available. If a number is not supported, state the confirmed observable fact and identify any decision-relevant gap instead of estimating for the sake of a metric.
 
 | Low Signal (Noise) | High Signal |
 |---|---|
@@ -62,9 +62,9 @@ Replace subjective assessments with measurable statements:
 
 State what happened (fact), then state what it means (interpretation), then state what should be done (recommendation). This lets readers form their own judgment while still getting yours.
 
-### Assign Every Action Item an Owner and a Date
+### State Confirmed Owners and Dates
 
-An action item without an owner is a wish. An action item without a date is a suggestion. Every item in the report that requires follow-up must have both. Use the format: **[Owner] — action — by [date]**.
+Use **[Owner] — action — by [date]** when ownership and timing are confirmed. If a required assignment or due date is unresolved, say so next to the action. Don’t turn proposals into commitments.
 
 ### Link, Don't Inline
 
@@ -98,13 +98,13 @@ A high-signal status report has five layers, ordered from most-glanceable to mos
 └─────────────────────────────────────────┘
 ```
 
-**Layer 1 — RAG Indicator:** A single color (or emoji/text equivalent) that communicates overall project health at a glance.
+**Layer 1 — RAG Indicator:** A color or text equivalent that communicates supported overall project health at a glance. Use **Not assessed** when criteria or evidence are insufficient.
 
 **Layer 2 — Executive Summary:** 2–3 sentences covering: what was accomplished, what's at risk, and what needs executive attention. This is the single most important section. If a reader stops here, they should still have an accurate picture.
 
-**Layer 3 — Key Metrics Snapshot:** A small table or set of bullet points showing 4–6 quantitative indicators: schedule status, budget burn, milestone progress, resource utilization, and 1–2 domain-specific metrics.
+**Layer 3 — Key Metrics Snapshot:** A small table or list of supported indicators relevant to the decision. Options include schedule variance, budget burn, milestone progress, and resource use. Leave out irrelevant figures and label missing data when it matters.
 
-**Layer 4 — Risks, Blockers, and Asks:** The actionable core of the report. Each risk or blocker includes: description, impact, mitigation plan, owner, and what's needed from the reader (decision, resource, escalation).
+**Layer 4 — Risks, Blockers, and Asks:** Give the risk or blocker and its impact. Include the confirmed mitigation and owner when known, and any action needed from the reader.
 
 **Layer 5 — Detailed Sections:** Workstream-by-workstream progress, upcoming milestones, dependency status, and any other supporting detail. Most executives won't read this layer — it exists for project managers, team leads, and anyone who needs to drill down.
 
@@ -116,7 +116,7 @@ RAG (Red / Amber / Green) is the most widely adopted project health indicator. I
 
 ### Define RAG Criteria Explicitly
 
-Every project should have **documented, quantitative thresholds** for each color. Without these, RAG becomes a subjective mood ring.
+Use the project’s documented thresholds and evidence to assess each color. When designing thresholds, make them measurable. The example thresholds below are not defaults for a report; if the applicable criteria or measurements are missing, mark the affected dimension **Not assessed**.
 
 | Color | Meaning | Example Criteria |
 |---|---|---|

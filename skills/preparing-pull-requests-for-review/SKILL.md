@@ -1,6 +1,6 @@
 ---
 name: preparing-pull-requests-for-review
-description: "Drafts author-side pull request and merge request handoffs with a focused review question and revision-matched evidence. Use when preparing a PR for review, polishing a PR or MR description, showing before-and-after evidence, or drafting a re-review request. Not for independent code review, merge verdicts, or CI policy design."
+description: "Drafts author-side pull request and merge request handoffs with a focused review question and revision-matched evidence. Use when preparing a PR for review, polishing a PR or MR description, showing before-and-after evidence, or drafting a re-review request. Not for a status-only notice that a PR is ready, independent code review, merge verdicts, or CI policy design."
 category: Software Engineering
 ---
 

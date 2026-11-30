@@ -73,7 +73,7 @@ This accomplishes three things:
 
 ### When to Use It
 
-Use the no-material-change format when **all** of the following are true:
+Use the no-material-change format only when current evidence confirms **all** of the following. Missing data is not proof that nothing changed. Omit the next milestone if it is not known.
 
 - RAG status is unchanged from last period
 - No new risks, blockers, or issues have emerged

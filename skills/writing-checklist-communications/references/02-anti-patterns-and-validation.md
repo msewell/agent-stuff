@@ -20,9 +20,9 @@
 
 **Symptom:** A 40-item checklist that nobody reads past item 12.
 
-**Why it fails:** Working memory caps at 7 plus or minus 2 items. After that, people skim, skip, and check boxes without reading.
+**Why it fails:** A flat list hides transitions between phases and makes it easy to miss dependencies.
 
-**Fix:** Break it into sections of 5-9 items each. Use headings as cognitive rest stops. If the checklist exceeds 20 items total, split it into multiple checklists for distinct phases.
+**Fix:** Group necessary actions by phase under descriptive headings. Keep them together when the operator needs to see the sequence. Split genuinely independent phases when that makes execution easier; don’t pad sections.
 
 ### 2. Checkbox Theater
 
@@ -46,7 +46,7 @@
 
 **Why it fails:** It erodes trust in the entire checklist. Once someone finds one wrong item, they question all of them -- then stop using the checklist.
 
-**Fix:** Put a "Last updated" date on every checklist. Assign an owner. Set a review cadence. Treat checklist maintenance like code maintenance.
+**Fix:** For a maintained checklist, show its verified "Last updated" date and established maintainer and review cadence. If those are missing, call out the maintenance gap rather than inventing them.
 
 ### 5. The Mixed-Purpose Checklist
 
@@ -62,7 +62,7 @@
 
 **Why it fails:** Diffusion of responsibility. Everyone assumes someone else will handle it. The more people who could act, the less likely any one person will.
 
-**Fix:** Every actionable item gets a named individual. Not a team. Not a role. A person.
+**Fix:** Identify who acts where responsibility could be ambiguous. Use a confirmed individual or a confirmed operational role. When all steps belong to the addressed operator, state that once. Ask if missing ownership blocks execution.
 
 ### 7. Negative Framing
 
@@ -80,11 +80,10 @@ Run this against any checklist before sending. If an item fails, fix it or cut i
 
 ### Structure
 
-- [ ] Every item starts with an imperative verb
+- [ ] Each action starts with an imperative verb after any condition or optional label
 - [ ] Every item contains one action, not two
-- [ ] All items use parallel grammatical structure
-- [ ] No section exceeds 9 items
-- [ ] Items are grouped under clear headings (not one flat list)
+- [ ] Items use parallel structure and are grouped by phase when useful
+- [ ] No items were added just to reach a target length
 
 ### Clarity
 
@@ -95,10 +94,10 @@ Run this against any checklist before sending. If an item fails, fix it or cut i
 
 ### Accountability
 
-- [ ] Every action item has a named owner (a person, not a team or role)
-- [ ] Every action item has a deadline (a date, not "soon" or "ASAP")
-- [ ] The checklist itself has an owner responsible for keeping it current
-- [ ] A "Last updated" date is visible (for any checklist that persists beyond one message)
+- [ ] The responsible person or role is clear wherever ownership matters
+- [ ] Time-bound actions have a confirmed deadline or trigger
+- [ ] Unknown owners or dates are not silently filled in; blocking gaps are raised before use
+- [ ] A maintained checklist identifies its confirmed maintainer and last-updated date, or flags the gap
 
 ### Purpose
 
@@ -110,6 +109,6 @@ Run this against any checklist before sending. If an item fails, fix it or cut i
 ### Closure
 
 - [ ] The final item defines how the loop gets closed (confirmation, sign-off, or "reply done in #channel")
-- [ ] Blockers include what is needed, from whom, and by when -- not just a description of the problem
-- [ ] Any "Decisions Needed" section includes a deadline for the decision, not just the decision itself
+- [ ] Blockers identify what is needed and who can help, where known
+- [ ] Time-bound decisions state the confirmed deadline or identify that it must be confirmed
 
