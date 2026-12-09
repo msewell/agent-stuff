@@ -7,8 +7,8 @@
   - [2. Pull Complexity Downward](#2-pull-complexity-downward)
   - [3. Design the Common Case First](#3-design-the-common-case-first)
   - [4. Aim for Somewhat General-Purpose Interfaces](#4-aim-for-somewhat-general-purpose-interfaces)
-  - [5. Combine Modules That Share Information](#5-combine-modules-that-share-information)
-  - [6. Separate Modules Only When Interfaces Are Distinct](#6-separate-modules-only-when-interfaces-are-distinct)
+  - [5. Give Shared Knowledge One Owner](#5-give-shared-knowledge-one-owner)
+  - [6. Separate Responsibilities That Can Evolve Independently](#6-separate-responsibilities-that-can-evolve-independently)
   - [7. Define Errors Out of Existence](#7-define-errors-out-of-existence)
   - [8. Avoid Decorators and Wrappers Unless They Add Real Logic](#8-avoid-decorators-and-wrappers-unless-they-add-real-logic)
 - [Refactoring Shallow Modules Into Deep Ones](#refactoring-shallow-modules-into-deep-ones)
@@ -64,13 +64,15 @@ deleteSelection()
 modifyText(range, replacement)
 ```
 
-### 5. Combine Modules That Share Information
+### 5. Give Shared Knowledge One Owner
 
-If two modules depend on the same knowledge — the same data format, the same business rule, the same protocol — they should probably be one module. Separate modules that share knowledge create information leakage: a change to that knowledge requires changing both modules. Merging them hides the shared knowledge behind a single interface.
+When multiple modules encode the same rule, format, or protocol, changing it can force edits in all of them. Put that decision behind one narrow interface owned by the module responsible for it. Using the same contract is not the same as owning the same knowledge.
 
-### 6. Separate Modules Only When Interfaces Are Distinct
+For example, scheduled exports and on-demand downloads can use one report reader that enforces tenant access. Scheduling keeps its timer and delivery logic private. Retiring scheduled exports leaves the reader and the on-demand workflow intact.
 
-The reason to separate code into distinct modules is that the resulting interfaces are simpler than the combined alternative. If separating produces two modules with similar interfaces, or two modules that consumers must always use together, the separation is not earning its cost.
+### 6. Separate Responsibilities That Can Evolve Independently
+
+Merge modules that hide parts of one responsibility and have no separate lifecycle or reason to change. Consumers always using two modules together is a signal to check for that case, not a reason to merge by itself. Keep workflows with independent responsibilities or lifecycles separate, even when their interfaces look similar or they consume the same contract.
 
 ### 7. Define Errors Out of Existence
 

@@ -52,14 +52,15 @@ For detailed explanations with before/after code examples, see [references/02-he
 | Signal | Action |
 |---|---|
 | Class has more public methods than internal decisions it hides | Merge with related classes or reduce public surface |
-| Two modules always change together | Combine into one module |
+| Two modules own different pieces of one responsibility and have no reason to evolve independently | Combine into one module |
+| Independent workflows duplicate the same rule | Give the rule one owner and a narrow interface; keep the workflows separate |
 | Method implementation ≈ its signature | Eliminate; let callers use the underlying module |
 | Common case requires >2 steps or >3 parameters | Redesign interface for the common case |
 | Module exposes configuration it could compute | Compute internally; remove the parameter |
 | Module throws exceptions caller cannot meaningfully handle | Handle internally or define out of existence |
 | Service is a thin wrapper over a database table | Absorb into a service with real domain logic |
-| Splitting would produce modules with similar interfaces | Do not split |
-| Understanding module A requires reading modules B and C | Merge A, B, and C |
+| Splitting duplicates a responsibility without enabling independent change | Do not split |
+| Understanding module A requires reading the internals of B and C | Hide the leaked decisions behind an owned interface; merge only if the responsibilities belong together |
 
 ## Key heuristics
 
@@ -67,8 +68,8 @@ For detailed explanations with before/after code examples, see [references/02-he
 2. **Define errors out of existence.** `delete(file)` succeeds if file is already gone. `getOrDefault(key, default)` never throws "not found."
 3. **Design the common case first.** The 90% path should be trivially easy.
 4. **Prefer general-purpose interfaces.** `modifyText(range, replacement)` is deeper than `insertAfterCursor()` + `deleteBeforeCursor()` + `deleteSelection()`.
-5. **Combine modules that share knowledge.** If two modules depend on the same data format or business rule, they should likely be one module.
-6. **Separate only when interfaces are truly distinct.** If consumers always use two modules together, the separation is not earning its cost.
+5. **Give shared knowledge one owner.** Hide a common rule, format, or protocol behind one narrow interface. Two workflows that use that interface don’t have to merge.
+6. **Separate responsibilities that can evolve independently.** Merge modules when they hide parts of one responsibility and have no distinct lifecycle or reason to change.
 7. **Measure interface cost honestly.** Include parameters, exceptions, preconditions, ordering constraints, side effects, configuration, and imported types — not just method count.
 8. **Avoid wrappers unless they add real logic.** A wrapper's interface cost rarely justifies a small behavioral tweak.
 

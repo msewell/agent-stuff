@@ -18,7 +18,7 @@ Treat slices as self-contained behaviors, not miniature layered architectures. S
 3. **Choose folder structure.** Start with single-file-per-feature (Option A). Promote to feature folders (Option B) or module nesting (Option C) when complexity warrants it. See [references/01-foundations-and-structure.md](references/01-foundations-and-structure.md) § Folder Structure Strategies for examples and trade-offs.
 4. **Handle shared code using three tiers:**
    - **Tier 1 — Infrastructure** (share freely): logging, auth middleware, Result pattern → `SharedKernel/`
-   - **Tier 2 — Domain concepts**: slices in the same bounded context may share the entities and value objects that enforce their common rules.
+   - **Tier 2 — Domain concepts**: give a rule that must agree across consumers one authority in its owning bounded context. Slices can use the same entity, value object, or owned contract even when there are only two consumers.
    - **Tier 3 — Feature-local** (keep near slices): if only one module needs it, keep it in that module's `Shared/`
 5. **Use framework mechanisms for cross-cutting concerns.** Middleware, pipeline behaviors, interceptors — not per-slice boilerplate. Individual slices contain zero cross-cutting code.
 6. **Mirror slice boundaries in the frontend.** What changes together lives together, across the full stack. See [references/01-foundations-and-structure.md](references/01-foundations-and-structure.md) § Full-Stack Slice Co-location.
@@ -32,7 +32,7 @@ Treat slices as self-contained behaviors, not miniature layered architectures. S
    - Premature repository interfaces, service abstractions, or mapper layers inside a stable single-consumer slice
    - Handlers exceeding ~200 lines without domain model extraction
    - A BFF layer accumulating business logic
-3. **Audit shared code.** Apply the three-tier framework. Check that feature-local sharing stays within its module and no premature abstractions exist (Rule of Three).
+3. **Audit shared code.** Keep feature-local sharing in its module. Apply the Rule of Three when similar-looking code suggests an abstraction, not when multiple consumers must obey one authoritative rule.
 4. **Assess aggregate health.** Fat aggregates that every slice writes to are hidden monoliths. Split along invariant boundaries. See [references/01-foundations-and-structure.md](references/01-foundations-and-structure.md) § Aggregate Boundaries vs. Slice Boundaries.
 
 ## Workflow: Migrating from layered architecture

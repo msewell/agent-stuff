@@ -37,8 +37,8 @@ The instinct to create a `Common/` or `Shared/` project is strong — resist it 
 
 ### Decision Rules
 
-1. **Apply the Rule of Three.** Do not extract shared code until three separate locations use identical, stable logic. Premature abstraction creates the wrong abstraction.
-2. **Duplication is cheaper than the wrong abstraction.** Two slices with similar-looking response DTOs should *not* be unified. Tomorrow's requirements will diverge. Accept structural duplication when the concepts are semantically distinct.
+1. **Use the Rule of Three for incidental similarity.** When slices have similar-looking code, treat the third use as a prompt to check whether they change for the same reason, not as a mandate to extract. Keep response DTOs local when they represent different concepts, even if they look alike.
+2. **Give a required rule one authority.** Don’t wait for a third consumer if disagreement would break authorization, money calculations, or data integrity. Enforce the rule in its owning bounded context and let each slice use it through a narrow interface. For example, two order slices that must calculate the same total can use one pricing rule without sharing their handlers.
 3. **Never let one slice call into another slice's internals.** Within a bounded context, slices may read its owned tables directly. Across contexts, consume an owned public contract or published read model, not a private table or entity. A public interface can be in-process; use a published event when consumers can react asynchronously.
 
 ---

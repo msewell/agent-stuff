@@ -206,7 +206,7 @@ A microservice with 3 endpoints that handles complex domain logic — validation
 
 The worst case is a shallow microservice that also tightly couples to other services: a distributed shallow module — all the costs of a network boundary with none of the benefits of encapsulation.
 
-**Heuristic for service boundaries:** if two services always change together, they should be one service. If a service is essentially a pass-through to a database or another service, it should not exist independently.
+**Heuristic for service boundaries:** if two services change together, ask whether they implement one responsibility or simply use the same contract. Combine them when they implement one responsibility and have no independent deployment or lifecycle needs. A pass-through to a database or another service usually does not justify a separate service.
 
 ### APIs (Public and Internal)
 
