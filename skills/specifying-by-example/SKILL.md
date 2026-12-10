@@ -1,6 +1,6 @@
 ---
 name: specifying-by-example
-description: "Writes, reviews, and refines Specification by Example (SBE) artifacts — Gherkin scenarios, example mappings, rule-example tables, and scenario outlines. Produces declarative, single-behavior specifications using ubiquitous language. Use when writing acceptance criteria, Given-When-Then scenarios, feature files, BDD specifications, or executable specifications, when reviewing Gherkin for anti-patterns, when running Example Mapping or Three Amigos sessions, or when the user mentions SBE, BDD, specification by example, or spec-driven development."
+description: "Writes, reviews, and refines Specification by Example (SBE) artifacts — Gherkin scenarios, example mappings, rule-example tables, and scenario outlines. Produces declarative, single-behavior specifications using ubiquitous language. Use when asked for concrete business-rule examples or BDD acceptance scenarios, to write or review Given-When-Then or Gherkin, or to run Example Mapping or Three Amigos. Not for a lifecycle overview or requirements that don’t call for concrete examples."
 category: Software Engineering
 ---
 
@@ -27,7 +27,7 @@ category: Software Engineering
 
 5. **Use Scenario Outlines for boundary tables.** When a rule has many input-output combinations, use a parameterized `Scenario Outline` with an `Examples` table instead of repeating similar scenarios.
 
-6. **Check for specification gaps.** Are there rules with no examples? Examples with no clear rule? Unanswered questions? Surface these explicitly.
+6. **Check for specification gaps.** Are there in-scope rules without examples, examples without a clear rule, or unresolved questions that would change an expected outcome? Surface those gaps without expanding into unrelated stages of the lifecycle.
 
 7. **Organize by domain concept.** Group feature files by business capability (e.g., `specs/pricing/`, `specs/accounts/`), not by sprint or ticket number.
 
@@ -78,6 +78,8 @@ Feature: Shipping cost calculation
 The boundary ($75.00) is tested from both sides. The rule is stated in prose above the scenarios.
 
 ## When NOT to apply SBE
+
+Use scenarios to discover or verify a rule through a concrete example. Don’t substitute scenarios for a lifecycle overview when the deliverable is the set of possible states and transitions.
 
 Ask two questions before reaching for SBE:
 

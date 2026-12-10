@@ -1,6 +1,6 @@
 ---
 name: rendering-clean-diagrams
-description: "Generates clean, readable general-purpose diagrams from text DSLs (Mermaid, D2, Graphviz, PlantUML), chooses suitable layout engines, and runs validation/render loops to produce embeddable SVG/PNG/Markdown outputs. Use when a user asks for a flowchart, ERD, state machine, dependency graph, mindmap, network graph, architecture sketch, or basic sequence diagram that must render reliably. Not for explicit C4 modeling or deep Mermaid sequence-specific syntax work."
+description: "Generates clean, readable general-purpose diagrams from text DSLs (Mermaid, D2, Graphviz, PlantUML), chooses suitable layout engines, and runs validation/render loops to produce embeddable SVG/PNG/Markdown outputs. Use when asked to render a flowchart, ERD, dependency graph, mindmap, network graph, architecture sketch, basic sequence diagram, or state diagram from supplied or agreed behavior. Not for deciding lifecycle rules, explicit C4 modeling, or deep Mermaid sequence-specific syntax work."
 category: Diagramming & Visualization
 compatibility: "Requires at least one renderer (Mermaid CLI, D2, Graphviz, or PlantUML with Java). Optional: Kroki API access for unified rendering."
 ---
@@ -11,10 +11,12 @@ compatibility: "Requires at least one renderer (Mermaid CLI, D2, Graphviz, or Pl
 
 **In scope**
 - General-purpose diagram rendering across Mermaid, D2, Graphviz, and PlantUML.
-- Flowcharts, ERDs, state diagrams, dependency/network graphs, mindmaps, and non-C4 architecture sketches.
+- Flowcharts, ERDs, dependency/network graphs, mindmaps, and non-C4 architecture sketches.
+- State diagrams of supplied or agreed behavior.
 - Basic sequence diagrams (short, straightforward message timelines).
 
 **Out of scope**
+- Deciding states, guards, or outcomes as feature requirements.
 - Explicit C4 modeling requests (Context/Container/Component/Dynamic/Deployment).
 - Deep Mermaid sequence specialization (advanced control flow semantics, activation audits, Mermaid-only syntax surgery).
 
@@ -26,7 +28,7 @@ compatibility: "Requires at least one renderer (Mermaid CLI, D2, Graphviz, or Pl
    - **Standalone SVG/PNG or docs pipeline:** D2
    - **UML-style basic sequence diagram requested:** PlantUML
    - **Highest control for directed/dependency graphs:** Graphviz (`dot`)
-3. Generate diagram code with a strict node budget (usually 3-5 nodes unless the user asks otherwise).
+3. Keep the node count small for readability, but don’t drop required states or transitions to meet a node budget.
 4. Render immediately and fix errors in a generate → validate → fix loop.
 5. Deliver both source diagram code and rendered output path/link.
 
@@ -36,7 +38,7 @@ compatibility: "Requires at least one renderer (Mermaid CLI, D2, Graphviz, or Pl
    - Time-ordered interactions → basic sequence diagram
    - Decision/process logic → flowchart
    - Data entities and cardinality → ERD
-   - State transitions → state diagram
+   - Supplied states and transitions → state diagram
    - Layered components/services → architecture diagram
    - Non-directional concept clusters → network/knowledge graph
 
@@ -49,6 +51,7 @@ compatibility: "Requires at least one renderer (Mermaid CLI, D2, Graphviz, or Pl
    - Define nodes, edges, labels, and groups.
    - Do not hardcode coordinates.
    - Keep labels short and parser-safe.
+   - For a requested state diagram, keep the visual format. Preserve supplied events, guards, and observable effects in labels or attached notes; don’t substitute a table. Mark the supplied initial state with a start arrow. Use ordinary node shapes for nonterminal states and reserve end nodes or double circles for known terminal states. Ask about missing behavior if it blocks the diagram. If showing only known paths, label the view partial.
 
 4. **Apply tool-specific defaults.**
    - Mermaid: set `TB` or `LR`; keep syntax strict.
@@ -62,9 +65,9 @@ compatibility: "Requires at least one renderer (Mermaid CLI, D2, Graphviz, or Pl
    - Repeat until render succeeds.
 
 6. **Perform readability pass.**
-   - Remove unnecessary nodes/edges.
+   - Remove visual clutter without altering the supplied model.
    - Ensure one dominant reading direction.
-   - Split into multiple diagrams if clutter appears.
+   - Split into labeled views if necessary, preserving required transitions and their conditions across the views.
 
 ## Defaults and escape hatches
 

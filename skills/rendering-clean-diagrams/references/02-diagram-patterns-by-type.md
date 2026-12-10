@@ -170,13 +170,14 @@ erDiagram
 ## State Machine Diagrams
 
 **Default tool**
-- Mermaid `stateDiagram-v2` (simple)
-- PlantUML (complex)
+- Mermaid `stateDiagram-v2` for GitHub-native output
+- PlantUML for requested UML state notation
+- D2 for standalone rendered output when no other format is specified
 
 **Generation rules**
-1. Include explicit start/end nodes.
-2. Label transitions with trigger names.
-3. Keep state set compact; nest or split if complex.
+1. Mark known initial and terminal states. Use single outlines for nonterminal states. If no terminal state is specified, omit end nodes and final-state markers such as double circles.
+2. Label transitions with the supplied triggers, guards, and effects. Put long qualifications in a note keyed to the transition rather than dropping them.
+3. Adjust layout or split views if complex; don’t remove required states or transitions.
 
 **Mermaid pattern**
 
