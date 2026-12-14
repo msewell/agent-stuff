@@ -74,7 +74,7 @@ If the resource has been modified since the ETag was issued:
 HTTP/1.1 412 Precondition Failed
 ```
 
-This prevents two clients from silently overwriting each other's changes.
+This prevents silent overwrites only if the server atomically enforces the version precondition with the mutation. Re-read and evaluate the conflict; do not retry an old edit by substituting the latest ETag.
 
 ### Caching strategy by resource type
 
@@ -97,8 +97,7 @@ state.
 
 ### HTTP method idempotency
 
-GET, PUT, and DELETE are idempotent by specification. The challenge is **POST**, which
-creates a new resource each time by default.
+GET, PUT, and DELETE are idempotent by specification: repeating the same request has the same intended effect. That does not protect a write from intervening edits or prove an earlier attempt’s outcome. POST and PATCH are not idempotent by default.
 
 ### Idempotency keys (for POST and non-idempotent operations)
 
@@ -119,22 +118,20 @@ Content-Type: application/json
 
 **Server behavior:**
 
-1. **First request:** Process normally. Store the idempotency key, request fingerprint,
-   and response in a durable store (Redis, DynamoDB). Return `201 Created`.
-2. **Retry (same key, same body):** Return the stored response without re-processing.
-3. **Retry (same key, different body):** Return `422 Unprocessable Content` — this
-   prevents accidental misuse.
+1. **First request:** Atomically claim the key in the authorized operation scope before executing. Bind it to a fingerprint of the target, payload, and preconditions.
+2. **Duplicate (same key and fingerprint):** Never start the effect again. Return its recorded outcome, or report pending/unknown and how to check status.
+3. **Key reuse with a different fingerprint:** Reject it (for example, with `422 Unprocessable Content`).
 
 ### Implementation best practices
 
 | Practice | Rationale |
 |----------|-----------|
-| Store keys with a TTL (24–72 hours) | Prevents unbounded storage growth |
-| Only cache successful responses (2xx) | Don't replay transient failures — a `500` today may succeed tomorrow |
-| Use database-level locking or CAS | Prevents race conditions from concurrent retries |
-| Validate the request fingerprint | Catches misuse where the same key is reused for different operations |
+| Commit a local mutation and its outcome record atomically | A crash after the mutation must not leave the key looking unused. |
+| Keep a durable in-flight or unknown record for external effects | A local transaction cannot cover the external effect. Reconcile by operation identity rather than executing again. |
+| Treat response caching separately from effect tracking | A `500` or lost reply can follow an applied mutation. Drop or omit a response body if needed, but retain the claim and effect state. |
+| Document retention, scope, and behavior after expiry | Bound retention using the supported processing and recovery horizon. Do not treat expiry as evidence that an earlier attempt did not apply. |
 
-This pattern is battle-tested at Stripe, AWS, and PayPal.
+Clients should keep the original key, payload, and preconditions on a permitted replay. If an unknown outcome is not covered by verified replay protection, check status or escalate. A different key must not be used to retry an unresolved intent.
 
 ---
 

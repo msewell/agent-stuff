@@ -15,7 +15,7 @@ category: Software Engineering
 5. **Design error responses using RFC 9457** (Problem Details). Include `type` (URI), `title`, `status`, `detail`. Return all validation errors at once. Never leak stack traces.
 6. **Add pagination to every list endpoint.** Default: cursor-based pagination. Use offset pagination only for small/static datasets needing jump-to-page. Always include `has_more` or a `next` link.
 7. **Plan versioning.** Use URI path versioning (`/v1/`). Only bump for breaking changes. Support at least one prior version with 6–12 month migration window. Signal deprecation via `Deprecation` and `Sunset` headers.
-8. **Address cross-cutting concerns.** Add rate limiting headers on every response. Use `Cache-Control` + ETags. Require idempotency keys for POST endpoints with side effects. Use `Authorization: Bearer` for auth.
+8. **Address cross-cutting concerns.** Add rate limiting headers on every response. Use `Cache-Control` + ETags. For POST endpoints with side effects, durably claim idempotency keys before execution and retain records of effects that occurred or may have occurred, even if the response fails. Use `Authorization: Bearer` for auth.
 9. **Write the OpenAPI spec first** (design-first, not code-first). Use OpenAPI 3.1. Document every endpoint, every status code, every error type. Lint with Spectral or Redocly CLI.
 
 ## Workflow: Adopting API-first process

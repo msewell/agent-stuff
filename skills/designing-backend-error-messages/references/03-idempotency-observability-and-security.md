@@ -11,16 +11,16 @@ _Adapted from the source gist and reorganized for progressive disclosure in the 
 ---
 ## 9. Idempotency and safe retries
 
-Retries are only safe if the operation can be repeated without side effects. Get this wrong and you double-charge a customer.
+Separate a response failure from the operation’s effect. Retry a transient write only when earlier attempts are proven not to have applied and cannot still apply, or the replay is proven safe. If a charge may have committed after the response was lost, check its status rather than submitting another charge.
 
 ### HTTP method semantics
 
-- **GET, HEAD, OPTIONS, PUT, DELETE** are idempotent by spec. Safe to retry.
-- **POST, PATCH** are _not_ idempotent by default. A blind retry may duplicate a charge, send a second email, or create two rows.
+- **GET, HEAD, OPTIONS, PUT, DELETE** are idempotent by specification: repeating the same request has the same intended effect. For a mutation, that does not prove which attempt applied or protect against intervening edits. An unguarded PUT can restore an old value after another writer changes it.
+- **POST and PATCH** are not idempotent by default. Require an effective replay guarantee, not just an idempotency header.
 
 ### Idempotency keys
 
-The industry-standard solution: let the client send a unique key per logical request, and have the server cache the first response under that key.
+Use a key per logical request. Reuse it with the original payload and preconditions for safe replay. A new key identifies new intent; never use one to get past uncertainty about the original request.
 
 ```http
 POST /v1/charges HTTP/1.1
@@ -30,52 +30,21 @@ Idempotency-Key: 7f3c9a12-1b4e-4a9f-9a0d-4f4b6f90e1a1
 { "amount": 1000, "currency": "USD", "source": "tok_visa" }
 ```
 
-Server behavior:
+### Server behavior
 
-1. First call with a new key: execute, cache `(status, body)` under the key, return.
-2. Second call with the same key: return the cached `(status, body)` byte-for-byte.
-3. The cached response applies whether the first call succeeded or failed — this is the whole point: a retry must see the same outcome, not a new attempt.
+1. **Claim the key before execution.** Atomically claim it in the authorized operation scope and bind it to a fingerprint of the target, payload, and preconditions. Reject reuse with a different fingerprint. Concurrent duplicates must not execute while the claim is held.
+2. **Record effects, not just response bodies.** For a local write, commit the effect and its outcome record atomically. For an external effect, keep a durable in-flight or unknown record and reconcile it; a local cache cannot make the remote write atomic. A crash or error response must not erase a claim while an effect may have occurred.
+3. **Handle duplicate requests without repeating the effect.** Return the recorded outcome when available, or report pending/unknown and how to check it. Document scope, retention, what a duplicate returns, and what happens after expiry. Only rely on deduplication if it will cover the replay when the source processes it, including queue delay.
 
-### Subtleties Stripe learned the hard way
+### Client rules
 
-- **Cache duration matters.** Typical is 24 hours. Clients must regenerate keys for "new" operations.
-- **Rate-limited and auth-failed responses should not be cached.** `429` and `401` happen _before_ the idempotency layer; they can succeed later without violating idempotency. Always use a fresh key after these.
-- **Conditional idempotency.** Some operations are idempotent only if they include `If-Match`/`If-None-Match`. Teach your SDK to only retry-by-default when the condition is present.
-- **Request fingerprinting.** Some implementations hash the request body along with the key, to reject "same key, different body" as an error. This catches bugs where a client reuses a key across different requests.
+- An auth or rate-limit refusal can be retryable after remediation if the endpoint contract proves nonexecution and no earlier attempt can still apply. A `401` or `429` does not prove either on its own. Preserve the same request identity for the same intent.
+- A precondition header alone is not protection. To rely on a version check for replay, verify atomic checking and advancement to a non-reused version with every successful effect, with no side effects on a failed check.
+- Never rotate a key or refresh a witness to bypass an unknown outcome or expired deduplication window. Check status using the original operation identity; escalate if no authoritative result is available.
 
-### Pseudocode: server-side idempotency layer
+### Exhausted retries and unknown outcomes
 
-```text
-function handleRequest(req):
-    key = req.headers["Idempotency-Key"]
-    if key is not null:
-        cached = idempotencyStore.get(key)
-        if cached is not null:
-            if fingerprint(req) != cached.fingerprint:
-                return error(422, "idempotency.key_mismatch",
-                             "This idempotency key was used with a different request body.")
-            return cached.response
-
-    resp = executeRequest(req)
-    if key is not null and shouldCache(resp):
-        idempotencyStore.put(key, {
-            response: resp,
-            fingerprint: fingerprint(req),
-            ttl: 24h,
-        })
-    return resp
-
-function shouldCache(resp):
-    # Don't cache responses that will succeed on retry for non-idempotency reasons:
-    if resp.status in [401, 429]: return false
-    # Cache permanent errors; don't cache transient ones (client should retry fresh):
-    if resp.body.is_transient == true: return false
-    return true
-```
-
-### The dead-letter path
-
-When a client exhausts its retries for a transient error, it should land the request in a dead-letter queue rather than dropping it silently. Your error response should make this easy by including enough information for the client to reconstruct the request (correlation ID, operation type, minimal metadata).
+Send exhausted, known retryable failures to the documented repair or dead-letter path instead of dropping them. Park unknown outcomes for reconciliation or human review, not automatic redrive. Give operators the original request identity, correlation ID, and minimal evidence needed to investigate.
 
 ---
 

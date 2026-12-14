@@ -1,3 +1,9 @@
+## Table of Contents
+
+- [Arazzo for AI agents and MCP](#16-arazzo-for-ai-agents-and-mcp)
+- [Validation and linting](#17-validation-and-linting)
+- [Best practices checklist](#18-best-practices-checklist)
+
 ## 16. Arazzo for AI Agents and MCP
 
 One of the most significant emerging use cases for Arazzo is enabling AI agents to consume APIs deterministically. This section covers the why, the how, and the current state of the ecosystem.
@@ -17,7 +23,7 @@ Arazzo provides a machine-readable, standardized description of *how* to use an 
 - **Step ordering** — the agent knows to search before booking.
 - **Data dependencies** — the agent knows to pass the `tripId` from the search response into the booking request.
 - **Success criteria** — the agent knows when a step has succeeded and can proceed.
-- **Failure handling** — the agent knows to retry on 429 or refresh a token on 401.
+- **Failure handling** — the agent follows declared actions for rate limits and expired credentials. A status code alone does not permit repeating a mutation.
 
 This shifts orchestration from the LLM's reasoning loop (where it is "inherently fragile") into a protocol-defined layer where it is deterministic and verifiable.
 
@@ -53,7 +59,7 @@ When an AI coding assistant has access to both the OpenAPI spec and the Arazzo w
 
 - Sequences the API calls in the right order.
 - Threads data between calls (IDs, tokens, etc.).
-- Implements retry logic for steps that can fail transiently.
+- Implements bounded retries for transient failures only when the step is proven safe to repeat. It does not generate a second mutation after an unknown outcome without verified replay protection.
 - Handles conditional branching (e.g., skip eligibility check for existing customers).
 
 This has been demonstrated in practice: an AI assistant generated TypeScript code that included retry logic for a background check step because the Arazzo spec's `onFailure` action declared it as retryable.
@@ -160,9 +166,9 @@ Add linting to your CI pipeline to catch problems before they reach production:
 
 ### Robustness
 - [ ] Define `successCriteria` on every step — don't leave success/failure implicit.
-- [ ] Use `onFailure` actions for known failure modes (rate limiting, auth expiry).
-- [ ] Set reasonable `retryAfter` and `retryLimit` values for retry actions.
-- [ ] Define workflow-level `failureActions` as defaults; override at the step level where needed.
+- [ ] Derive failure actions from the endpoint contract; a `429` or `401` does not prove a mutation had no effect.
+- [ ] Set reasonable `retryAfter` and `retryLimit` values for permitted retries.
+- [ ] Check every inherited retry action. If an uncertain mutation is not proven safe to replay, end without a second send or look up the original operation’s outcome.
 
 ### Reusability
 - [ ] Extract repeated parameters (auth headers, pagination) into `components/parameters`.

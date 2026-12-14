@@ -32,7 +32,7 @@ RFC 9457 (published July 2023, obsoletes RFC 7807) is the modern IETF standard f
 - `trace_id` — the correlation ID
 - `help_url` — link to documentation
 - `errors[]` — array of field-level errors (see §7)
-- `is_transient` — boolean retry hint
+- `is_transient` — whether the failure may clear, not permission to replay
 - `retry_after_ms` — mirror of `Retry-After` header, in ms
 
 **Full example**:
@@ -119,7 +119,7 @@ status.Details     = [
 **Retryability in gRPC**:
 
 - Configure a retry policy in the service config (`methodConfig.retryPolicy`) — `maxAttempts`, `initialBackoff`, `maxBackoff`, `backoffMultiplier`, `retryableStatusCodes`.
-- Common `retryableStatusCodes`: `UNAVAILABLE`, sometimes `DEADLINE_EXCEEDED`, sometimes `RESOURCE_EXHAUSTED` (respect `RetryInfo`).
+- Configure automatic retries per method only where the contract proves nonapplication or safe replay. `UNAVAILABLE`, `DEADLINE_EXCEEDED`, and `RESOURCE_EXHAUSTED` are not enough on their own; honor `RetryInfo` only for an otherwise permitted retry.
 - Never include `INVALID_ARGUMENT`, `PERMISSION_DENIED`, `UNAUTHENTICATED`, `NOT_FOUND` in `retryableStatusCodes`.
 - Use retry _throttling_ (token-bucket) to prevent retry storms.
 - gRPC's jitter is ±20% by default. Keep it.
@@ -173,11 +173,11 @@ GraphQL is the odd one out: the transport response is (almost) always `200 OK`, 
 
 Message-based systems add a new wrinkle: there's no client waiting for a response. "Error messages" here are the metadata attached to failed-to-process messages, and the taxonomy governs whether a message is retried, dead-lettered, or dropped.
 
-**The three destinations for a failed message**:
+**Destinations for a failed message**:
 
-1. **Retry queue (or back to the main queue with backoff)** — for transient errors.
-2. **Dead-letter queue (DLQ)** — for permanent errors, or transient errors that exceeded their retry budget.
-3. **Parking lot** (optional intermediate) — for messages that need human inspection before a DLQ decision.
+1. **Retry queue** — for transient failures with proof of nonapplication or verified safe replay.
+2. **Dead-letter queue (DLQ)** — for permanent failures or safe retries that exhausted their budget.
+3. **Parking lot** — for unknown effects that need status reconciliation or human review. Keep these out of automatic retry and redrive.
 
 **The metadata every failure should carry**:
 
@@ -188,9 +188,8 @@ Message-based systems add a new wrinkle: there's no client waiting for a respons
   "last_failed_at":       "2026-04-07T10:52:08Z",
   "attempts":             4,
   "error": {
-    "code":         "upstream.timeout",
-    "message":      "Billing service did not respond within 8s",
-    "is_transient": true,
+    "code":         "billing.charge_outcome_unknown",
+    "message":      "We couldn’t confirm the charge. Check the original payment status.",
     "cause":        "stripe.api_timeout"
   },
   "trace_id":             "7f3c9a12-…"
@@ -205,19 +204,20 @@ Attach this metadata to the message headers (Kafka/RabbitMQ) or as a wrapping en
 | ------------------- | ------------------------------------------------------------------ | --------------------------------- |
 | `PENDING`           | Initial; not yet attempted                                         | Consumer picks it up              |
 | `IN_FLIGHT`         | Currently being processed                                          | —                                 |
-| `RETRYABLE_ERROR`   | Transient failure; within retry budget                             | Re-enqueue with backoff           |
+| `RETRYABLE_ERROR`   | Transient failure, safe to repeat and within budget                | Re-enqueue with backoff           |
+| `OUTCOME_UNKNOWN`   | The effect may have applied; safe replay is unproven               | Park and reconcile; no redrive    |
 | `FATAL_ERROR`       | Permanent failure (bad schema, validation)                         | Immediate DLQ                     |
 | `DEAD_LETTER`       | Terminal state after max retries or fatal error                    | Alert; human triage               |
 | `SYNCED`            | Successfully processed                                             | Delete                            |
 
-The key move: **`FATAL_ERROR` goes straight to DLQ; no retry loop.** A 413 on a message that's too large should _never_ be retried — the system is "confidently doing the wrong thing" if it does. This is where the `is_transient` flag on the error is load-bearing.
+Send known permanent failures to the DLQ without retrying. Do not equate an unknown effect with a permanent failure: a later reply or authoritative status lookup may confirm that it applied.
 
 **Poison messages**: a message that crashes the consumer itself (not just fails validation) must be detected and quarantined. Most frameworks support this via an increment-on-dequeue counter or explicit `delivery_count`.
 
 **Dead-letter hygiene**:
 
 - DLQs need alerting. A silent growing DLQ is worse than a crashing service.
-- DLQs need a runbook. Engineers should know how to inspect, replay, or discard DLQ messages.
+- DLQs need a runbook. Before redrive, verify nonapplication or safe replay of the original request, including current deduplication coverage.
 - DLQ entries need the _full original message plus the failure metadata_. Without the metadata, replay is a guess.
 
 ---
@@ -254,9 +254,9 @@ A quick tour of the most common ways to ship bad errors:
 
 ### Retry anti-patterns
 
-- **Blind retry on `500`.** Most 500s are bugs; retrying just amplifies them.
+- **Blind retry on `500` or timeout.** The write may have applied even though no usable response arrived.
 - **Retry without backoff.** Retry storms, cascading failures.
-- **Retry on non-idempotent operations without an idempotency key.** Double-charges, duplicate rows, duplicated emails.
+- **Assuming a key header guarantees safe replay.** Verify that the source enforces deduplication for the original request and that it covers processing.
 - **Stacking retries at every layer** (SDK + gateway + service mesh). Coordinate the budget; otherwise the total retry load can be 30× the original.
 - **No maximum retry count.** Infinite loops when the error is permanent but classified as transient.
 

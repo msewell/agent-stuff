@@ -1,3 +1,10 @@
+## Table of Contents
+
+- [What Arazzo is (and isn't)](#1-what-arazzo-is-and-isnt)
+- [Where Arazzo fits in the OpenAPI ecosystem](#2-where-arazzo-fits-in-the-openapi-ecosystem)
+- [Document structure](#3-document-structure)
+- [Your first Arazzo document](#4-your-first-arazzo-document)
+
 ## 1. What Arazzo Is (and Isn't)
 
 **Arazzo is** a specification for describing sequences of API calls — the steps, their ordering, the data dependencies between them, and the criteria that determine success or failure. It is both human-readable and machine-readable.

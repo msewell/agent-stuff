@@ -54,7 +54,7 @@ errors:
     http_status: 503
     grpc_code: UNAVAILABLE
     title: "Payment processor unavailable"
-    detail_template: "We couldn't reach our payment processor. Please retry."
+    detail_template: "We did not submit your payment. Retry after the indicated wait."
     is_transient: true
     exclude_from_slo: false         # our fault — burns SLO budget
     retry_after_ms_default: 5000
@@ -62,11 +62,26 @@ errors:
     introduced_in: v2025.11
     runbook: runbooks/billing/processor_unavailable.md
     description: |
-      The upstream payment processor returned 5xx or timed out. Treated as
-      transient; clients should retry with exponential backoff.
+      Admission was blocked before dispatch, and no earlier attempt for this
+      request is unresolved. A processor timeout after dispatch does not
+      qualify for this code.
     remediation: |
-      Retry with backoff. If failures persist past 60 seconds, the runbook has
-      the processor failover procedure.
+      Retry the same request within the budget after Retry-After.
+
+  - code: billing.charge_outcome_unknown
+    http_status: 504
+    grpc_code: DEADLINE_EXCEEDED
+    title: "Payment not yet confirmed"
+    detail_template: "We couldn’t confirm your payment. Check its status before taking further action."
+    exclude_from_slo: false
+    owner: billing-team
+    introduced_in: v2025.11
+    description: |
+      A charge may have reached the processor, but the reply did not arrive
+      before the deadline. The response is not evidence that the charge failed.
+    remediation: |
+      Check the original payment reference or contact support with the trace ID.
+      Do not submit a new payment or use a fresh idempotency key.
 
   - code: validation.failed
     http_status: 422

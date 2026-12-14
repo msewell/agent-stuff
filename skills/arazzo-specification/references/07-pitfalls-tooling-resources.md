@@ -1,3 +1,9 @@
+## Table of Contents
+
+- [Common pitfalls](#19-common-pitfalls)
+- [Tooling ecosystem](#20-tooling-ecosystem)
+- [Resources](#21-resources)
+
 ## 19. Common Pitfalls
 
 ### 1. Forgetting Case Sensitivity

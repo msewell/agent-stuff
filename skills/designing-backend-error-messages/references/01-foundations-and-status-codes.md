@@ -206,7 +206,7 @@ Status codes are _not_ how clients distinguish between specific problems — tha
 
 ### gRPC — the canonical codes
 
-gRPC has 16 canonical status codes. Don't map HTTP 1:1 — the semantics differ.
+gRPC status codes do not map to HTTP 1:1. The retry column assumes the method’s contract proves nonapplication or safe replay; no status code alone establishes either for a write.
 
 | gRPC code            | HTTP analogue | When to use                                                                 | Generally retryable?                    |
 | -------------------- | ------------- | --------------------------------------------------------------------------- | --------------------------------------- |
@@ -214,7 +214,7 @@ gRPC has 16 canonical status codes. Don't map HTTP 1:1 — the semantics differ.
 | `CANCELLED`          | 499           | Client cancelled                                                            | No (client's choice)                    |
 | `UNKNOWN`            | 500           | Last-resort; you don't know what happened                                   | No                                      |
 | `INVALID_ARGUMENT`   | 400           | Caller specified bad input regardless of system state                       | No                                      |
-| `DEADLINE_EXCEEDED`  | 504           | Deadline elapsed before completion                                          | Yes, with backoff (if idempotent)       |
+| `DEADLINE_EXCEEDED`  | 504           | Deadline elapsed; the operation may still have completed                   | Only if safe; otherwise check status   |
 | `NOT_FOUND`          | 404           | Requested entity not found                                                  | No                                      |
 | `ALREADY_EXISTS`     | 409           | Entity already exists (e.g. create collision)                               | No                                      |
 | `PERMISSION_DENIED`  | 403           | Authorization denied                                                        | No                                      |
@@ -230,7 +230,7 @@ gRPC has 16 canonical status codes. Don't map HTTP 1:1 — the semantics differ.
 
 **Critical gRPC subtleties:**
 
-- `FAILED_PRECONDITION` vs `ABORTED` vs `UNAVAILABLE`: if the client can fix it and retry → `FAILED_PRECONDITION`. If a higher-level retry (from a fresh read) will likely succeed → `ABORTED`. If a blind retry with backoff will probably succeed → `UNAVAILABLE`. The canonical gRPC docs enshrine this ordering.
+- Use `FAILED_PRECONDITION` when the caller must address a state requirement, `ABORTED` for a concurrency abort that requires higher-level re-evaluation, and `UNAVAILABLE` for a transient service failure. Re-reading is not permission to overwrite another writer; backoff is not evidence that the earlier call had no effect.
 - Don't overuse `UNKNOWN` or `INTERNAL`. They're client-handling dead-ends.
 - For rich error details, use `google.rpc.Status.details` with the standard payloads (`ErrorInfo`, `BadRequest`, `PreconditionFailure`, `QuotaFailure`, `RetryInfo`, `LocalizedMessage`, `Help`, `DebugInfo`). See §12.2.
 

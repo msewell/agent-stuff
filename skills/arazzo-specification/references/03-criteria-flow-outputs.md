@@ -1,3 +1,10 @@
+## Table of Contents
+
+- [Success criteria](#10-success-criteria)
+- [Control flow: success and failure actions](#11-control-flow-success-and-failure-actions)
+  - [Workflow-level defaults](#workflow-level-defaults)
+- [Outputs and data threading](#12-outputs-and-data-threading)
+
 ## 10. Success Criteria
 
 Success criteria are assertions that determine whether a step completed successfully. If all criteria pass, the step is deemed successful. If any fail, the step is considered failed.
@@ -85,6 +92,8 @@ onSuccess:
 
 ### Failure Actions
 
+This example applies to a read whose contract permits retrying after two seconds. If the endpoint sends `Retry-After`, do not execute a retry before that minimum wait. A `429`, a `401`, or a failed success criterion is not proof that a mutation did not apply. Before resuming a mutation after credential refresh, verify that repeating the original request is safe.
+
 ```yaml
 onFailure:
   - name: retry-on-rate-limit
@@ -113,32 +122,37 @@ Failure actions add a `retry` type:
 
 ### Workflow-Level Defaults
 
-Define default success/failure actions on the workflow object. Individual steps can override them with `onSuccess`/`onFailure`:
+Workflow-level actions are defaults; steps can override them with `onSuccess` or `onFailure`. Use a workflow-level retry only when every inheriting step is safe to repeat. In a mixed read/write workflow, default to stopping and opt in to retries per step.
 
 ```yaml
 workflows:
-  - workflowId: resilient-workflow
+  - workflowId: order-lookup-and-submission
     failureActions:
-      - name: default-retry
-        type: retry
-        retryAfter: 1
-        retryLimit: 2
+      - name: stop-without-resubmitting
+        type: end
     steps:
-      - stepId: step-one
-        operationId: api.operation1
-        successCriteria:
-          - condition: $statusCode == 200
-        # Inherits the workflow-level failureActions
-
-      - stepId: step-two
-        operationId: api.operation2
+      - stepId: check-availability
+        operationId: api.checkAvailability
         successCriteria:
           - condition: $statusCode == 200
         onFailure:
-          # Overrides the workflow default for this step only
-          - name: abort-immediately
+          - name: retry-rate-limited-read
+            type: retry
+            retryAfter: 2
+            retryLimit: 3
+            criteria:
+              - condition: $statusCode == 429
+          - name: stop-on-other-failure
             type: end
+
+      - stepId: submit-order
+        operationId: api.createOrder
+        successCriteria:
+          - condition: $statusCode == 201
+        # Inherits stop-without-resubmitting.
 ```
+
+For a mutation, opt in to retry only with proof that no unresolved attempt can apply or with verified replay protection that covers processing, including queue delay. Preserve the request’s original identity, payload, and preconditions. If an effect may already have occurred and replay is unproven, stop without claiming the mutation failed, or look up the original outcome by its operation identifier. Do not send another mutation to find out what happened.
 
 ---
 

@@ -1,3 +1,8 @@
+## Table of Contents
+
+- [E-commerce checkout with coupons](#15-complete-example-e-commerce-checkout-with-coupons)
+- [What this example demonstrates](#what-this-example-demonstrates)
+
 ## 15. Complete Example: E-Commerce Checkout with Coupons
 
 This end-to-end example demonstrates most Arazzo features working together. It models a pet store where a customer finds a pet, discovers available coupons, and places an order with the coupon applied.

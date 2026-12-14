@@ -29,13 +29,13 @@ Author backend error-message contracts with a REST-first workflow. Switch transp
 4. **Write user-facing message copy**
    - Keep `title` stable per error type.
    - Make `detail` occurrence-specific and actionable.
-   - State the next action clearly: fix request, retry (with timing), or contact support with `trace_id`.
+   - State the next action clearly: fix the request, retry if safe, check the operation’s status, or contact support with `trace_id`.
 
 5. **Handle validation and retry semantics explicitly**
    - Return all field errors in one response.
    - Use JSON Pointer paths in `errors[].pointer`.
-   - Set retry semantics with `is_transient`; include `Retry-After` / equivalent hints when applicable.
-   - For non-idempotent operations, require idempotency keys before recommending retries.
+   - Separate a transient failure from permission to repeat the operation. Neither `is_transient`, `Retry-After`, nor an HTTP or gRPC status proves a write had no effect.
+   - For an uncertain write, return a stable outcome-unknown code and a status lookup or support action, not an instruction to submit again. Recommend a retry only if nonapplication is proven or the original request is safe to replay. Preserve its identity, payload, and preconditions; verify that any source-side deduplication still covers processing.
 
 6. **Enforce observability and security guarantees**
    - Ensure `trace_id` is propagated, logged, and returned.
@@ -52,7 +52,7 @@ Author backend error-message contracts with a REST-first workflow. Switch transp
 ## Defaults
 
 - Default transport: **REST + RFC 9457 Problem Details**.
-- Default retry signal: explicit boolean `is_transient`, with `Retry-After` when known.
+- Default retry guidance: `is_transient` describes the failure; `Retry-After` gives a minimum wait for an otherwise permitted retry.
 - Default field path format: **JSON Pointer**.
 - Default machine-code style: lowercase namespaced identifiers with dots.
 - Default support pivot: include `trace_id` in every error response.
@@ -67,7 +67,7 @@ Author backend error-message contracts with a REST-first workflow. Switch transp
 - Validation fields: [...]
 
 ## Error catalog additions
-- [code] → [status] → [transient/permanent] → [trigger] → [remediation]
+- [code] → [status] → [trigger and effect certainty] → [safe next action]
 
 ## Examples
 - [At least one concrete response body per major failure mode]

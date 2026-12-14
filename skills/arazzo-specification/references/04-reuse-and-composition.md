@@ -1,3 +1,8 @@
+## Table of Contents
+
+- [Reusable components](#13-reusable-components)
+- [Composing workflows](#14-composing-workflows)
+
 ## 13. Reusable Components
 
 The `components` section lets you define elements once and reference them across workflows, reducing duplication.
@@ -29,16 +34,14 @@ components:
       in: query
       value: 100
 
-  successActions:
-    retryOnRateLimit:
-      name: retry-on-rate-limit
+  failureActions:
+    retryRateLimitedRead:
+      name: retry-rate-limited-read
       type: retry
       retryAfter: 2
       retryLimit: 3
       criteria:
         - condition: $statusCode == 429
-
-  failureActions:
     abortOnServerError:
       name: abort-on-server-error
       type: end
@@ -66,7 +69,7 @@ The `value` field on a reference overrides the component's default value.
 ### When to Use Components
 
 - **Parameters used by multiple steps** (auth headers, pagination).
-- **Common failure actions** (retry-on-429, abort-on-500).
+- **Common failure actions** with the same safety assumptions at every use site. Attach `retryRateLimitedRead` only to a read whose contract permits that retry. Do not attach it to a mutation based on `429` alone.
 - **Input schemas shared across workflows** (pagination, filtering).
 
 ---

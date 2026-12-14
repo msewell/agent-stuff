@@ -71,7 +71,7 @@ Jakob Nielsen's usability heuristic #9 — "Help users recognize, diagnose, and 
 ### The four writing principles
 
 1. **Describe what happened, in the user's terms.** "Card declined" not "Payment processor returned ISO-8583 code 05."
-2. **Explain how to fix it.** "Use a different card or contact your bank" — or, when there's nothing the user can do, say so honestly ("This is a temporary problem on our end; please retry in a moment").
+2. **Explain what to do next.** “Use a different card or contact your bank” for a confirmed decline. If the charge may already have gone through, say so and direct the caller to check its status, not to submit another payment.
 3. **Don't blame the user.** "Invalid email" is fine; "You entered a bad email" is not.
 4. **Be specific but concise.** A single sentence per slot (`title`, `detail`) is usually enough. Reserve depth for the linked documentation.
 
@@ -87,7 +87,7 @@ Jakob Nielsen's usability heuristic #9 — "Help users recognize, diagnose, and 
 
 | Bad                             | Good                                                                          |
 | ------------------------------- | ----------------------------------------------------------------------------- |
-| "Something went wrong."         | "Couldn't reach the payment processor. Please retry in a moment."             |
+| "Something went wrong."         | "We couldn’t confirm your payment. Check its status before trying again."    |
 | "Error."                        | "Your session expired. Sign in again to continue."                            |
 | "Invalid input."                | "`quantity` must be between 1 and 100; got 143."                              |
 | "Access denied."                | "You don't have permission to edit this project."                             |
@@ -98,11 +98,12 @@ Jakob Nielsen's usability heuristic #9 — "Help users recognize, diagnose, and 
 
 Before shipping any error, ask: **if I were the developer or user who received this, would I know what to do next?** If the answer is "no" or "open a support ticket", rewrite.
 
-There are three acceptable "what to do next" answers:
+Choose the next action that the evidence supports:
 
 1. **Fix your request** — include enough detail that the fix is unambiguous.
-2. **Retry** — say whether with backoff, and how long to wait.
-3. **Contact support** — only when nothing else works, and always include the `trace_id`.
+2. **Retry when safe** — say how long to wait and what must remain unchanged.
+3. **Check the operation’s status** — if a write may already have applied, do not ask the caller to submit it again.
+4. **Contact support** — only when nothing else works, and always include the `trace_id`.
 
 ---
 
@@ -173,38 +174,40 @@ Don't short-circuit at the first failure. Collect; then throw.
 
 ## 8. Error taxonomy: transient vs. permanent
 
-The single most important property of an error — from the client's perspective — is whether retrying it has any chance of succeeding. Every error in your system should be classifiable as one of:
+Classify the failure and the operation’s effect separately. A short-lived outage can still leave a write’s outcome unknown.
 
-| Class                 | Example                            | Retry?                                    |
-| --------------------- | ---------------------------------- | ----------------------------------------- |
-| **Permanent**         | `validation.email.invalid_format`  | No — retry will fail the same way         |
-| **Transient**         | `upstream.timeout`                 | Yes, with backoff + jitter                |
-| **Conditionally transient** | `conflict.version_mismatch`  | Yes, after re-reading + re-computing      |
-| **Rate-limited**      | `rate_limit.per_user_exceeded`     | Yes, after `Retry-After`                  |
+| Situation | Example | Safe next action |
+| --- | --- | --- |
+| Request rejected | `validation.email.invalid_format` | Correct the input; do not retry unchanged. |
+| Transient failure before execution | `service.unavailable` with confirmed nonapplication | Retry within the budget with backoff and jitter. |
+| Version conflict | `conflict.version_mismatch` | Read current state. Recompute only if the operation is still valid and preserves the original intent; otherwise require a new decision. Do not retry the stale request. |
+| Throttled | `rate_limit.per_user_exceeded` | Respect `Retry-After` if retry is otherwise safe; a hint does not resolve an earlier attempt. |
+| Write outcome unknown | `billing.charge_outcome_unknown` after a processor timeout | Check the original operation’s status or escalate. Do not resubmit unless safe replay is verified. |
 
 ### Signalling retryability to clients
 
 You have three tools:
 
-1. **Status code as a hint.** `408`, `429`, `502`, `503`, `504`, and gRPC `UNAVAILABLE`/`DEADLINE_EXCEEDED`/`RESOURCE_EXHAUSTED` are conventionally transient. But this is _only a hint_ — a `500` may be a genuine bug that will never recover.
-2. **Explicit `is_transient` flag.** The most reliable signal. Include `"is_transient": true|false` in the error body. Clients with retry logic should look at this flag first and status code second. (Brandur Leach's Stripe-style pattern.)
-3. **`Retry-After` header (HTTP) or `RetryInfo` detail (gRPC).** When you know how long to wait — quota reset time, scheduled maintenance window — tell the client explicitly. Prefer seconds for HTTP; use `google.protobuf.Duration` for gRPC.
+1. **Status codes hint at failure class.** A `504`, gRPC `DEADLINE_EXCEEDED`, or transport timeout does not say whether a mutation applied.
+2. **`is_transient` describes the failure.** It does not authorize replay. Use a distinct documented code for an unknown outcome so clients can check status without parsing prose.
+3. **`Retry-After` (HTTP) or `RetryInfo` (gRPC) gives a minimum wait for a permitted retry.** It does not prove nonapplication. Prefer seconds for HTTP; use `google.protobuf.Duration` for gRPC.
 
 ### The client-side retry contract
 
 Document this contract _once_, publicly, and link it from your docs:
 
-> **Example retry contract.** Retry only transient failures on operations that are safe to repeat. Use exponential backoff with jitter and a shared attempt budget (for example, five total attempts including the first). Treat a valid `Retry-After` as a minimum wait, not a cap. Skip the retry if the wait leaves too little time for a useful attempt or the attempt budget is exhausted. Never retry responses where `is_transient: false` without changing the request. Never retry non-idempotent operations without an idempotency key (see §9).
+> **Example retry contract.** Retry only transient failures, with proof that earlier attempts did not apply and cannot still apply, or with verified safe replay. A protected replay uses the original identity, payload, and preconditions. For deduplication, verify scope and that the replay will be processed within retention, including queue delay. If the effect remains unknown and replay is unproven, check status or escalate. Use exponential backoff with jitter and a shared attempt budget. Treat `Retry-After` as a minimum wait; skip the retry if the budget or deadline cannot accommodate it.
 
 ### Pseudocode: a client's error classifier
 
 ```text
-function isRetryable(resp):
-    if resp.body.is_transient is not null:
-        return resp.body.is_transient       # explicit signal wins
-    return resp.status in [408, 425, 429, 500, 502, 503, 504]
+function mayRetry(operation, response, attemptHistory):
+    if not isTransientUnderContract(operation, response):
+        return false
+    return provenNoEffectAndNoPendingAttempt(attemptHistory)
+        or verifiedSafeReplay(operation, attemptHistory)
 
-# Call only for a retryable response to an operation that is safe to repeat.
+# Call only after mayRetry; a timing hint never grants permission to resend.
 function retryDelay(resp, retryIndex, attemptsLeft, timeLeft, minAttemptTime):
     if attemptsLeft <= 0:
         return DO_NOT_RETRY
@@ -222,7 +225,7 @@ function retryDelay(resp, retryIndex, attemptsLeft, timeLeft, minAttemptTime):
 
 - **502 vs 504 vs 503.** These encode _where_ the failure is. `502` = upstream returned garbage; `504` = upstream timed out; `503` = we're knowingly degraded. Keep them distinct so dashboards can split failure domains.
 - **429 without `Retry-After` is user-hostile.** Always include the header.
-- **Idempotent retries only.** For `POST`/`PATCH`, a blind retry is not safe — see §9.
+- **Check the operation’s actual guarantees.** A verb, key header, or precondition alone is not proof of safe replay.
 - **Retry budgets.** Even transient errors shouldn't be retried infinitely. Document a retry-budget limit in your client SDK and in your server's rate limiter so both sides agree on the ceiling.
 
 ---

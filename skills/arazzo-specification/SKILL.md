@@ -19,7 +19,7 @@ Write, review, and modify Arazzo workflow specifications that describe determini
 6. Define each step: choose `operationId` (preferred), `operationPath`, or `workflowId`.
 7. Thread data between steps using runtime expressions and step outputs.
 8. Add success criteria to every step — read `references/03-criteria-flow-outputs.md`.
-9. Add failure/success actions for known failure modes (rate limits, auth expiry) — same reference.
+9. Add actions for known failure modes. Check effective inherited and step-level actions: retry a mutation only if the endpoint contract proves nonapplication or safe replay. For an unknown effect without that proof, end without resubmitting or look up the original operation’s outcome.
 10. Extract repeated elements into `components` — read `references/04-reuse-and-composition.md`.
 11. For sub-workflow composition, read `references/04-reuse-and-composition.md`.
 12. Validate with the checklist below and recommend linting tools from `references/06-ai-agents-validation-practices.md`.
@@ -149,9 +149,9 @@ Use exactly one per step (mutually exclusive):
 
 ### Robustness
 - [ ] `successCriteria` defined on every step.
-- [ ] `onFailure` actions for rate limits (429), auth expiry (401).
-- [ ] Reasonable `retryAfter` and `retryLimit` values.
-- [ ] Workflow-level `failureActions` as defaults; step-level overrides where needed.
+- [ ] Classify rate limits and auth expiry using the endpoint contract, not the status code alone.
+- [ ] Retry actions preserve the original request identity and have bounded delay and attempts.
+- [ ] Every step inheriting a retry is safe to repeat. Uncertain mutations without verified replay protection end or check status without resending.
 
 ### Reusability
 - [ ] Repeated parameters (auth, pagination) in `components/parameters`.
@@ -165,10 +165,10 @@ Use exactly one per step (mutually exclusive):
 
 ## References
 
-- `references/01-overview-and-structure.md` — What Arazzo is, ecosystem context, document structure, first document walkthrough.
-- `references/02-core-constructs.md` — Source descriptions, workflows, steps, parameters, request bodies, runtime expressions.
-- `references/03-criteria-flow-outputs.md` — Success criteria, control flow (success/failure actions), outputs and data threading.
-- `references/04-reuse-and-composition.md` — Reusable components and workflow composition (local and cross-document).
-- `references/05-complete-example.md` — End-to-end e-commerce checkout example demonstrating all features together.
-- `references/06-ai-agents-validation-practices.md` — AI agent and MCP integration patterns, validation/linting tools, best practices checklist.
-- `references/07-pitfalls-tooling-resources.md` — Common pitfalls, tooling ecosystem, and learning resources.
+- [Overview and structure](references/01-overview-and-structure.md) — ecosystem context, document structure, and a first document walkthrough.
+- [Core constructs](references/02-core-constructs.md) — source descriptions, workflows, steps, parameters, request bodies, and runtime expressions.
+- [Criteria, flow, and outputs](references/03-criteria-flow-outputs.md) — success criteria, control flow, and data threading.
+- [Reuse and composition](references/04-reuse-and-composition.md) — reusable components and sub-workflows.
+- [Complete example](references/05-complete-example.md) — e-commerce checkout with coupons.
+- [AI agents and validation](references/06-ai-agents-validation-practices.md) — MCP integration, linting, and a checklist.
+- [Pitfalls, tooling, and resources](references/07-pitfalls-tooling-resources.md) — common mistakes and learning resources.

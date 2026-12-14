@@ -1,3 +1,11 @@
+## Table of Contents
+
+- [Source descriptions](#5-source-descriptions)
+- [Workflows and steps](#6-workflows-and-steps)
+- [Parameters](#7-parameters)
+- [Request bodies](#8-request-bodies)
+- [Runtime expressions](#9-runtime-expressions)
+
 ## 5. Source Descriptions
 
 Source descriptions are the references to the APIs your workflows interact with. They serve as the namespace layer connecting Arazzo steps to real API operations.

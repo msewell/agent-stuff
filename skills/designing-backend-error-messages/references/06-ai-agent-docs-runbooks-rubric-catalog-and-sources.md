@@ -112,9 +112,10 @@ Use this as a PR/code-review gate for every new or changed error path. Each item
 
 ### Retry signalling
 
-- [ ] `is_transient` is set correctly (`true` for retryable, `false` for permanent).
-- [ ] `Retry-After` / `RetryInfo` is present for `429` / `503`.
-- [ ] Clients are not expected to parse English to classify retryability.
+- [ ] Transience and delay hints are not treated as permission to repeat a mutation.
+- [ ] `Retry-After` / `RetryInfo` gives a minimum wait when a retry is permitted and the wait is known.
+- [ ] A write that may already have applied has a stable outcome-unknown code and a status or escalation path, not a blind retry.
+- [ ] Clients do not have to parse English to select their next action.
 
 ### Validation
 
@@ -166,7 +167,7 @@ A catalog like this, published and documented, is what turns an API from "a surf
 | 404  | `resource.not_found`                  | No         | Resource doesn't exist or caller can't see it                          |
 | 405  | `request.method_not_allowed`          | No         | Path exists, verb doesn't                                              |
 | 409  | `resource.already_exists`             | No         | Unique constraint violated on create                                   |
-| 409  | `conflict.version_mismatch`           | Conditional| Optimistic concurrency failure; client should re-read and retry        |
+| 409  | `conflict.version_mismatch`           | No         | Re-read and re-evaluate intent; never replay a stale request unchanged |
 | 410  | `resource.gone`                       | No         | Resource permanently deleted                                           |
 | 412  | `precondition.if_match_failed`        | No         | `If-Match` didn't match current ETag                                   |
 | 413  | `request.payload_too_large`           | No         | Body exceeds per-endpoint limit                                        |
@@ -179,7 +180,8 @@ A catalog like this, published and documented, is what turns an API from "a surf
 | 500  | `internal.invariant_violated`         | No         | A system invariant we assert was broken                                |
 | 502  | `upstream.bad_response`                | Yes       | Upstream returned something un-parseable                               |
 | 503  | `service.unavailable`                 | Yes        | Planned maintenance or degraded                                        |
-| 504  | `upstream.timeout`                    | Yes        | Upstream didn't respond in time                                        |
+| 504  | `upstream.timeout`                    | May be     | Upstream deadline expired; no proof that a mutation did not apply      |
+| 504  | `billing.charge_outcome_unknown`      | Unknown    | Charge may have applied; check status by original reference            |
 | 507  | `storage.quota_exhausted`             | No         | Tenant or account out of storage                                       |
 
 Each entry should have a docs page. Each entry should have a metric. Each of the permanent entries should have a "what to do" that is _not_ "contact support".
