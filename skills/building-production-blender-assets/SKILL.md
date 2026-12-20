@@ -65,6 +65,8 @@ Use nonempty `test` and `expect` strings. List exact package-relative filenames 
 
 Check floor depth too: a dark disk over a solid body can pass a silhouette check. Run `node build/check-evidence.mjs plan` and correct missing definitions before building. Never relax a failed check to match output.
 
+When test-first development is explicitly required, work one behavior at a time. Write one executable test, confirm it fails for the intended reason, then implement only enough to pass it. Rerun relevant tests before moving on. Keep visual acceptance criteria separate from executable assertions.
+
 ## 4. Build and inspect progressively
 
 Write the asset logic in `build/model.py`. Define `make(scene, params, root)` and populate the supplied empty scene in meters, Z up, front −Y. Read overrides from the dictionary, e.g. `height = params.get('height_mm', 180) / 1000`. Reject unknown keys and invalid ranges. Read inputs relative to `__file__`. Pack textures or save them under `root / 'source/textures'` with master-relative links. Return in Object Mode. Do not reset the scene, save or export inside `make`.
@@ -81,7 +83,7 @@ Start from the runner’s 24 fps and frame 1. For one clip, set the intended FPS
 2. **Construct surfaces.** Use connected rings for hollow bodies, swept sections for curved parts, editable modifiers for repeats and edge treatment, and continuous low-resolution cages for organic forms. Follow surface changes with loops; check the subdivided silhouette. Replace overlapping construction masses with coherent transitions. Give visible boundaries thickness.
 3. **Inspect construction.** Check wireframe and evaluated geometry for unintended boundaries, intersections, seams, coplanar patches, inverted normals and stray geometry. Inspect openings from inside. Check closed fit as well as movement: a rotating lid can still leave the tray exposed.
 4. **Finish.** Add secondary forms and scale-appropriate edge detail. Use Principled BSDF. For mapped surfaces, finalize topology, unwrap with deliberate seams and padding, check stretching in poses, bake procedural appearance and save images. Use sRGB for base color and Non-Color for data. Check tangent normals and glTF roughness (green) and metallic (blue). For uniform surfaces, justify omitted maps and UVs.
-5. **Export.** Keep named controls and relative dependencies in the editable master. Exclude studio geometry. The runner saves the master, exports visible renderable parts to binary glTF 2.0 (Y up), then imports into an empty scene and writes `validation/roundtrip.json`. For rigid assets it applies modifiers on export. If any mesh is keyed or bound, set `obj["bake_static_modifiers"] = True` on each rigid part with a **static** modifier stack; the runner bakes it after saving the master. Never freeze a moving stack. For animated modifiers, unsupported deforming stacks or multiple clips, inspect the installed operator’s RNA properties and adapt the project runner to preserve the intended behavior.
+5. **Export.** Keep named artist controls and relative dependencies in the editable master. Preserve required runtime controls in the GLB and exercise them in the receiver. Exclude temporary diagnostic controls and studio geometry from both deliverables. The runner saves the master, exports visible renderable parts to binary glTF 2.0 (Y up), then imports into an empty scene and writes `validation/roundtrip.json`. For rigid assets it applies modifiers on export. If any mesh is keyed or bound, set `obj["bake_static_modifiers"] = True` on each rigid part with a **static** modifier stack; the runner bakes it after saving the master. Never freeze a moving stack. For animated modifiers, unsupported deforming stacks or multiple clips, inspect the installed operator’s RNA properties and adapt the project runner to preserve the intended behavior.
 
 Use a new `--out` root for every trial or fix. Keep all changes in the recipe. After inspecting a finished trial, build into the package root **once**, before `source/` and `delivery/` exist:
 
@@ -104,7 +106,7 @@ Default: first frame, `front side rear quarter top under`, `--pixels 480 --sampl
 
 **Open the images.** Inspect the silhouette at thumbnail scale, then proportions, material separation, edge highlights, joins and detail density at the intended viewing distance. Inspect the underside and least flattering angle. Overlay matched references and compare landmarks; rotate away to catch camera tricks. Distinguish deliberate stylization from unfinished geometry. If image inspection is unavailable, mark visual quality unverified.
 
-Record each defect by view, frame, location and intended result. Fix the highest-impact defect in the recipe. Rebuild separately, repeat the failed test and nearest passing test, and open the new images. If a fix makes no progress, isolate the cause. Preserve the best revision and respect the invocation’s stopping conditions.
+Preserve failed observations and their evidence. Record each visual defect by view, frame, location and intended result. Fix the highest-impact defect in the recipe. Rebuild separately after the correction, repeat the failed test and nearest passing test, and open the new images. A passing retry on an unchanged build does not resolve a failure. If a fix makes no progress, isolate the cause. Preserve the best revision and respect the invocation’s stopping conditions.
 
 ## 6. Prove the handoff
 
@@ -121,7 +123,7 @@ node build/probe-glb.mjs delivery/model.glb > validation/glb.json
 node build/probe-glb.mjs delivery/model.glb 0:0.1 0:0.5 > validation/motion.json
 ```
 
-Use the probe for embedded resources and triangle meshes only. It does not decode images, inspect cavities or certify behavior. Write assertions on delivered geometry using the original tolerances. For every critical custom test, supply a defective **input** to the unchanged checker, confirm the expected failure, then rerun the real delivery.
+Use the probe for embedded resources and triangle meshes only. It does not decode images, inspect cavities or certify behavior. Run assertions on delivered geometry using the original tolerances. For every critical custom test, supply a defective **input** to the unchanged checker, confirm the expected failure, then rerun the real delivery.
 
 ## 7. Report only demonstrated results
 
