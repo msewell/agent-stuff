@@ -1,7 +1,7 @@
 ---
 name: searching-and-extracting-web-with-parallel-cli
 description: Runs Parallel CLI web search and URL extraction in non-interactive, text-first mode for AI agents. Chooses between `parallel-cli search` and `parallel-cli extract`, applies fast defaults, and adds source/date filters when needed. Use when the user asks to discover current web sources, gather citations from specific domains, or extract targeted information from known URLs.
-category: Agent Tooling
+category: Research & Web
 allowed-tools: Bash
 ---
 

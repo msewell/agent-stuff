@@ -1,7 +1,7 @@
 ---
 name: using-lightpanda
 description: "Operates Lightpanda, a Zig-based headless browser with no rendering pipeline, as an AI agent's browser tool via native MCP or CDP. Covers MCP tool selection (goto, markdown, semantic_tree, interactiveElements, structuredData, click, fill), output mode strategy, the observe-decide-act loop, actions grounded in node IDs, token-efficient page reading, and Chrome fallback triggers. Use when tasks require interactive or stateful web navigation on JS-heavy sites (multi-step flows, form fill/click actions, DOM-aware extraction by node ID), or when the user explicitly asks to use Lightpanda."
-category: Agent Tooling
+category: Research & Web
 compatibility: "Requires lightpanda binary on PATH or a running lightpanda serve/mcp instance"
 ---
 
