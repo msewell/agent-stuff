@@ -39,7 +39,9 @@ Do not cover plugin authoring, provider authoring, or onboarding context files u
    - Identify source type: local file, URL, or stdin.
    - For binary formats (PDF, DOCX, images, audio), prefer file paths over stdin.
    - Confirm whether output should be parsed (`--json`) or emitted as markdown (`-q`).
-   - If the user needs source discovery first (not conversion of known sources), stop and request specific URLs or files.
+   - Don’t run Markit until a source is known. If the task includes finding
+     sources, convert them once identified. Ask for a URL or file only when
+     conversion is the whole task and the input is missing.
 
 2. **Preflight command availability**
    - Check tool presence:

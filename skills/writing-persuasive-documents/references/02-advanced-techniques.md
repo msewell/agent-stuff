@@ -23,21 +23,19 @@ When you write, constantly ask: *What will my reader doubt about this?* Then add
 
 **Before (explanation):**
 
-> We analyzed usage data from Q3 and Q4. Active users declined 12%. We also surveyed 200 users. The most common complaint was load times. We therefore recommend investing in performance optimization.
+> We looked at usage between Q3 and Q4. Active users fell 12%; the same period last year saw a 3% increase. We surveyed 200 users, and slow load times were their most common complaint. Our monitoring showed p95 latency rising from 800 ms to 2.4 s. We propose testing whether faster pages improve retention.
 
-*The writer is explaining their process. The reader is left to figure out whether the argument holds.*
+*The reader has to work out why the findings warrant that test.*
 
 **After (argument):**
 
-> Active users declined 12% between Q3 and Q4. The most likely objection — that this reflects normal seasonal variation — doesn't hold: the same period last year saw a 3% increase. User surveys (n=200) point to load times as the primary driver, which is consistent with our monitoring data showing p95 latency increasing from 800ms to 2.4s over the same period. Performance optimization is the highest-leverage investment we can make this quarter.
+> Test whether faster pages improve retention before funding a broader performance project. Active users fell 12% as p95 latency rose from 800 ms to 2.4 s, and slow loads were the most common complaint among 200 surveyed users. That makes load time worth testing, but it does not establish the main cause of the decline. Active users rose 3% in the same period last year, but one prior year is not enough to rule out seasonality. Roll out the faster pages to a randomly assigned group and compare retention with a concurrent control group.
 
-*The writer anticipates the reader's first doubt ("isn't this just seasonal?"), refutes it, then triangulates evidence from two independent sources. This is argument, not explanation.*
+*The same findings support a targeted test, not a causal verdict or an investment ranking.*
 
 ### The Counterargument Move
 
-In many professional contexts, the most persuasive thing you can do is acknowledge the strongest objection to your recommendation — and then show why it doesn't hold. This signals that you've thought carefully, that you're not naive, and that your recommendation survives scrutiny.
-
-Some writers fear that raising objections will undermine their case. The opposite is true: readers who would have thought of that objection will trust you more for addressing it. Readers who wouldn't have thought of it will see you as thorough.
+State the strongest objection fairly and explain what the evidence resolves. If the objection holds or the evidence cannot resolve it, narrow the recommendation, qualify it, or propose a test that would resolve it. Acknowledging a real limit makes it clear what the reader can act on now.
 
 ---
 
@@ -95,8 +93,8 @@ After completing your draft, restructure it using this sequence:
 
 1. **What is my single most important claim?** Put it in the first paragraph.
 2. **What will readers doubt about that claim?** Address each doubt in order of severity.
-3. **What evidence is most compelling to this audience?** Lead with it.
-4. **What can I cut without losing the argument?** Cut it. Your reader's attention is finite.
+3. **What evidence matters most to this decision?** Lead with it and preserve any material counterevidence.
+4. **What can I cut without changing the reader's judgment?** Cut background and repetition, not limitations that affect the recommendation.
 
 The draft you wrote to *think* and the document you send to *readers* may share only 50% of their content and almost none of their structure. That's normal and correct.
 
@@ -106,7 +104,7 @@ The draft you wrote to *think* and the document you send to *readers* may share 
 
 Many writers treat evidence sections — whether literature reviews, data analyses, market research summaries, or background sections — as neutral repositories of information. They present what's known in chronological or thematic order and then move on.
 
-This is a missed opportunity. Evidence sections should build the problem, not just catalogue information.
+Organize assessed findings around the problem the reader must decide on. Change the order and emphasis, not which evidence counts. Keep findings and limits that could change the decision.
 
 ### Before and After
 
@@ -118,9 +116,9 @@ This is a missed opportunity. Evidence sections should build the problem, not ju
 
 **After (problem-building):**
 
-> Remote workers consistently report higher job satisfaction (Smith, 2023) — yet they receive promotions at half the rate of in-office peers (Jones, 2024). This paradox persists even as hybrid models become the norm (Lee, 2024), suggesting that the satisfaction advantage may mask a structural career penalty that current policies fail to address.
+> Don’t use job satisfaction as a substitute for checking promotion outcomes. One study found higher satisfaction among remote workers (Smith, 2023); another found lower promotion rates (Jones, 2024). As hybrid models become more common (Lee, 2024), check whether promotion rates differ for people in comparable roles and at similar tenure. The studies do not establish that remote work causes a career penalty.
 
-*The same sources now build toward an instability: something that looked good (satisfaction) conceals something harmful (career penalty). The reader feels tension and wants resolution.*
+*The revised section connects the findings to a decision without treating results from different studies as if they describe the same people.*
 
 ---
 
@@ -151,8 +149,8 @@ Use this checklist on any document before sending it to readers.
 ### Argument
 
 - [ ] Does the document argue (address reader doubts) rather than explain (reveal your process)?
-- [ ] Have you identified the strongest objection a reader could raise — and addressed it?
-- [ ] Is evidence presented to build toward your claim, not just catalogued neutrally?
+- [ ] Have you addressed the strongest objection and narrowed the claim if it still holds?
+- [ ] Is assessed evidence organized around the claim without omitting material counterevidence or uncertainty?
 - [ ] Does the document challenge something the reader currently believes or does, rather than merely filling a gap?
 
 ### Structure
@@ -160,7 +158,7 @@ Use this checklist on any document before sending it to readers.
 - [ ] Is the most important claim in the first paragraph (not buried later)?
 - [ ] Does the document follow the reader's decision-making process rather than your research chronology?
 - [ ] Can every section justify its existence in terms of the reader's needs (not your effort)?
-- [ ] Have you cut everything that doesn't serve the argument?
+- [ ] Have you cut background and repetition while keeping limitations that could change the decision?
 
 ---
 
@@ -173,6 +171,6 @@ Use this checklist on any document before sending it to readers.
 | **Problem-first openings** | Background, definitions, history | The instability + its cost, immediately |
 | **Tension language** | Also, furthermore, in addition | But, however, although, despite |
 | **Cost of inaction** | "There is a gap" | "This is costing us $X / exposing us to Y" |
-| **Argue, don't explain** | "We analyzed X and found Y" | "The obvious objection is Z — here's why it doesn't hold" |
+| **Argue, don't explain** | "We analyzed X and found Y" | "The strongest objection is Z — here’s how it affects the recommendation" |
 | **Challenge, don't fill** | "Nobody has studied X" | "The current approach to X is producing the wrong result" |
 | **Restructure for readers** | Draft organized by your discovery process | Document organized by their decision process |

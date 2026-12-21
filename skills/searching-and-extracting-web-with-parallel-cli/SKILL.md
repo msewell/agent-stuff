@@ -65,11 +65,16 @@ Notes:
 
 ## Refinement strategy
 
-If results are weak or noisy, refine automatically in this order:
+Treat ranked hits and excerpts as leads, not as a sample. Before estimating
+prevalence or comparing outcomes, inspect the underlying sources and check
+what population, cases, and time period they cover.
 
-1. Narrow query terms (more specific entities/version/date).
-2. Add `--include-domains` for trusted sources.
-3. Add `--after-date` for recency-sensitive tasks.
+If results are weak or noisy, refine in this order using the question’s scope,
+not the answer you expect:
+
+1. Clarify entities, versions, dates, or the kind of evidence needed.
+2. Add `--include-domains` only when those sources fit the scope of the question.
+3. Add `--after-date` only when publication recency matters to the question.
 
 ## Failure handling
 

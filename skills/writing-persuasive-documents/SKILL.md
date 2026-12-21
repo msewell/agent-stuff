@@ -16,10 +16,10 @@ Write to change what readers think — not to show what you know.
 4. **Use tension language.** Lead with *but, however, although, despite, yet, inconsistent, contrary to*. Avoid stability language (*also, furthermore, in addition, moreover*) in the opening.
 5. **Show cost of inaction or benefit of action.** Quantify money, time, or risk when the evidence supports it. Otherwise state the consequence in concrete terms. Match the framing to what matters to the reader.
 6. **Argue, don't explain.** Anticipate what the reader will doubt and address each doubt directly. Do not narrate your research process.
-7. **Address the strongest counterargument.** Acknowledge it, then show why it doesn't hold. This builds trust.
-8. **Challenge what's wrong, not what's missing.** "The current approach produces the wrong result" is stronger than "nobody has studied X."
-9. **Build evidence toward the claim.** Connect sources to create tension and instability — do not catalogue them neutrally.
-10. **Restructure for the reader.** Put the most important claim first. Follow the reader's decision process, not your discovery chronology. Cut everything that doesn't serve the argument.
+7. **Address the strongest counterargument.** Explain what the evidence says about it. If it holds or remains unresolved, narrow or qualify the recommendation.
+8. **Challenge what's wrong, not what's missing.** "The current approach produces the wrong result" is stronger than "nobody has studied X" when the evidence shows the problem.
+9. **Organize evidence around the claim.** Connect findings you have already assessed. Don’t choose sources because they favor the claim. Keep counterevidence and uncertainty that could change the reader’s decision.
+10. **Restructure for the reader.** Put the most important claim first. Follow the reader's decision process, not your discovery chronology. Cut background that doesn’t affect the decision; keep limitations that do.
 11. **Self-review.** Check against the revision checklist in [references/02-advanced-techniques.md](references/02-advanced-techniques.md).
 
 ## Workflow: Reviewing an existing draft
@@ -39,7 +39,7 @@ Write to change what readers think — not to show what you know.
 | Problem-first openings | Background, definitions, history | The instability + its cost, immediately |
 | Tension language | Also, furthermore, in addition | But, however, although, despite |
 | Cost of inaction | "There is a gap" | "This is costing us $X / exposing us to Y" |
-| Argue, don't explain | "We analyzed X and found Y" | "The obvious objection is Z — here's why it doesn't hold" |
+| Argue, don't explain | "We analyzed X and found Y" | "The strongest objection is Z — here’s how it affects the recommendation" |
 | Challenge, don't fill | "Nobody has studied X" | "The current approach to X is producing the wrong result" |
 | Restructure for readers | Draft organized by your discovery process | Document organized by their decision process |
 
