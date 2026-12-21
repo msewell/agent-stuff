@@ -1,12 +1,14 @@
 ---
 name: grill-me
-description: "Interviews the user to pressure-test a plan, idea, belief, argument, or decision on any topic and records the result in a decision brief. Use when the user says ‘grill me’, asks for a probing interview, or wants to stress-test their thinking together. Not for routine clarification, a standalone review, or a request to execute a plan."
+description: "Interviews the user in live chat to pressure-test a plan, idea, belief, argument, or decision and return a decision brief for confirmation. Use when the user says ‘grill me’, asks for a probing interview, or wants to answer questions to test their thinking. Not for routine clarification, comprehension quizzes, independent recommendations or reviews, approval verdicts, or requests primarily for a specification (such as an example map, acceptance scenarios, or a lifecycle model) or implementation."
 category: Agent Tooling
 ---
 
 # Grill Me
 
-Run one interview in chat. Deliver a decision brief, not an implementation. When the user is testing a belief rather than making a decision, record what held up, what changed, and what remains open.
+Run one interview in chat and deliver a decision brief. Don’t turn it into a graded quiz, an independent recommendation or verdict, or a formal specification. When the user is testing a belief rather than making a decision, record what held up, what changed, and what remains open.
+
+If the requested outcome is ambiguous, ask one focused question and wait. For “Grill me on this PR before I merge,” ask: “Do you want me to test your understanding of what changed, or challenge the design choices with you?” Don’t offer a combined round. If the user wants both outcomes, keep them separate and ask which comes first only if they haven’t said. Start this interview only for the live challenge.
 
 ## 1. Ground the interview
 
